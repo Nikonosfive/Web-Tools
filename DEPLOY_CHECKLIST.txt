@@ -1,0 +1,11 @@
+TERRAIN LAB 5.2.0 — 配置チェック
+
+[ ] index.html を /Web-Tools/TERRAIN/ に配置
+[ ] sw.js を同じディレクトリに配置
+[ ] manifest.webmanifest を同じディレクトリに配置
+[ ] icons/ 以下4ファイルを配置
+[ ] HTTPSで index.html を開く
+[ ] DevTools > Application > Service Workers で scope が /Web-Tools/TERRAIN/ であることを確認
+[ ] Cache Storage に terrain-lab-shell-5.2.0 ができることを確認
+[ ] 機内モードで index.html が起動することを確認
+[ ] .terrainlab はアプリシェルとは別にIndexedDBまたは元ファイルで保持

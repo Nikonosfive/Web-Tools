@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Terrain Lab">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+<title>Terrain Lab 5.2 — Offline Terrain Navigator</title>
+<style>
+:root{color-scheme:dark;--bg:#17191c;--panel:#202328;--panel2:#252a30;--line:#3a4048;--text:#e8eaed;--muted:#99a1aa;--soft:#c6cbd1;--accent:#d45a55;--accent2:#e9997f;--cyan:#50c1c5;--good:#8fc5a4;--warn:#d9b06c;--danger:#d66c68;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text)}body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column;min-height:0}header{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#191c20}.brandmark{width:30px;height:30px;border:1px solid #8b514b;color:#ef9b85;display:grid;place-items:center;font:600 12px/1 ui-monospace,monospace;letter-spacing:.06em}.brand{font-size:12px;letter-spacing:.16em;font-weight:650}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em;font-weight:400}.spacer{flex:1}.status{display:flex;align-items:center;gap:8px;font:10px ui-monospace,monospace;letter-spacing:.1em;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;background:#65717b}.dot.on{background:var(--good);box-shadow:0 0 8px #8fc5a466}.workspace{flex:1;min-height:0;display:grid;grid-template-columns:350px minmax(0,1fr)}aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;overscroll-behavior:contain;padding:15px 16px 24px}.section{padding:0 0 15px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#d0a097;font:10px ui-monospace,monospace;letter-spacing:.13em}.index{color:#7e8791}.rule{height:1px;background:var(--line);margin:2px 0 15px}.drop{display:flex;gap:12px;align-items:center;padding:13px;border:1px dashed #646b73;border-radius:7px;background:#252a30;cursor:pointer;transition:.15s}.drop:hover,.drop.drag{border-color:var(--accent2);background:#30282a}.glyph{width:30px;height:30px;display:grid;place-items:center;border:1px solid #76514e;color:var(--accent2);font-size:18px}.drop b{display:block;font-size:12px;font-weight:600}.drop small{display:block;color:var(--muted);font-size:10px}.hidden{display:none!important}.fileinfo,.readout,.cache-status{margin-top:8px;padding:9px 10px;border:1px solid #343a42;background:#1b1f23;border-radius:5px;color:var(--soft);font-size:11px;white-space:pre-line;overflow-wrap:anywhere}.fileinfo strong{color:#f1f2f3}.subnote,.note{font-size:10px;color:var(--muted);line-height:1.65;margin:8px 0 0}.tilelist{display:grid;gap:5px;margin-top:7px}.tileitem{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1a1e22;border:1px solid #333941;border-radius:4px;font-size:10px;color:#b9c0c7;min-width:0}.tileitem span{flex:1;min-width:0;overflow-wrap:anywhere}.tileitem button{flex:0 0 auto}.field{margin-top:10px}.field label,.fieldtop{display:block;color:#c5cbd2;font-size:10px;margin-bottom:5px}.select,input[type=number]{width:100%;background:#191d21;border:1px solid #414850;color:var(--text);border-radius:4px;padding:8px 9px;font:11px inherit;outline:none}.select:focus,input:focus{border-color:#b67a70}input[type=range]{width:100%;accent-color:var(--accent2);margin:3px 0}.rangehead{display:flex;justify-content:space-between;align-items:center;color:#c8cdd2;font-size:10px;margin-bottom:3px}.rangehead output{font:10px ui-monospace,monospace;color:var(--accent2)}.range{margin-top:10px}.checkrow{display:flex;align-items:center;gap:8px;margin-top:9px;color:#c8cdd2;font-size:11px}.checkrow input{accent-color:var(--accent2)}button{border:1px solid #48515a;border-radius:4px;background:#2a3036;color:var(--text);padding:7px 10px;font:11px inherit;cursor:pointer;transition:.15s}button:hover:not(:disabled){border-color:#b47b70;background:#34373b}button:disabled{opacity:.38;cursor:default}.primary{background:#633b3a;border-color:#a05d55;color:#fff}.primary:hover:not(:disabled){background:#754340}.danger{border-color:#80504d;color:#e99b91;background:#302526}.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.btnrow button{flex:1}.main{min-width:0;min-height:0;display:flex;flex-direction:column;background:#202328}.toolbar{height:43px;flex:0 0 43px;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid #343a42;background:#1d2126}.toolbtn{width:29px;height:28px;padding:0;font-size:16px}.toolsep{width:1px;height:17px;background:#3c424a;margin:0 4px}.toolbarlabel{font:10px ui-monospace,monospace;letter-spacing:.13em;color:var(--muted)}.coord{font:10px ui-monospace,monospace;color:#c0c7ce;white-space:nowrap}.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#e7e4da}#mapCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#mapCanvas.dragging{cursor:grabbing}.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty.hidden{display:none}.empty-card{max-width:420px;padding:24px 28px;text-align:center;border:1px solid #50565e;background:rgba(26,29,33,.94);border-radius:7px;box-shadow:0 12px 45px #0004}.empty-symbol{width:44px;height:44px;margin:0 auto 13px;border:1px solid #76504c;color:#e18a77;display:grid;place-items:center;font-size:22px}.empty-card h1{font-size:15px;letter-spacing:.07em;margin:0 0 7px;font-weight:600}.empty-card p{font-size:11px;color:#aeb5bd;line-height:1.8;margin:0}.hint{margin-top:13px;color:#d28a79;font:9px ui-monospace,monospace;letter-spacing:.08em}.progress{position:absolute;left:0;right:0;top:0;height:2px;background:transparent;opacity:0;pointer-events:none}.progress.show{opacity:1}.progress span{display:block;width:0;height:100%;background:#df8c78;transition:width .12s}.toast{position:absolute;left:50%;bottom:17px;transform:translateX(-50%);padding:8px 13px;background:#191d22;border:1px solid #59616a;border-radius:5px;color:#f1f2f3;font-size:11px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1}.bottom{height:29px;flex:0 0 29px;display:flex;align-items:center;gap:14px;padding:0 12px;border-top:1px solid #343a42;background:#1b1f23;color:#9da5ae;font:9px ui-monospace,monospace}.legend{display:flex;align-items:center;gap:7px}.legendbar{width:86px;height:6px;background:linear-gradient(90deg,#f8f6ee,#c6dddd,#bd4447)}.gps-status{display:flex;align-items:center;gap:7px;margin-top:8px}.gps-indicator{width:7px;height:7px;border-radius:50%;background:#69727c}.gps-indicator.active{background:#63c3d2;box-shadow:0 0 8px #63c3d277}.route-stats{display:flex;gap:6px;margin-top:7px}.stat{flex:1;min-width:0;padding:7px 8px;background:#1a1e22;border:1px solid #353c44;border-radius:4px}.stat span{display:block;color:var(--muted);font-size:9px}.stat b{display:block;color:#e4e7ea;font:12px ui-monospace,monospace;margin-top:2px}.profile-wrap{margin-top:8px;border:1px solid #363d45;border-radius:4px;background:#191d21;overflow:hidden}.profile-wrap canvas{display:block;width:100%;height:86px}.smallhint{font-size:9px;color:var(--muted);margin-top:5px}.mobile-only{display:none}
+@media(max-width:900px){.workspace{grid-template-columns:300px minmax(0,1fr)}aside{padding:12px}.coord{font-size:9px}}
+@media(max-width:680px){#mapNorth,#mapScale{display:none}.toolbarlabel{display:none}body{overflow:auto}.app{height:auto;min-height:100dvh}.workspace{display:flex;flex-direction:column;min-height:0}header{position:sticky;top:0;z-index:5}.main{order:0;min-height:58dvh}.stage{min-height:50dvh}.toolbar{padding:0 8px}.coord#cursorCoord{display:none}.bottom{position:sticky;bottom:0;z-index:2}aside{order:1;overflow:visible;border-right:0;border-top:1px solid var(--line);padding:14px 14px 26px}.status{font-size:9px}.brand{font-size:11px}}
+
+/* 5.1 compact controls, help modal and Android-first layout */
+.header-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid #46505a;border-radius:5px;background:#242a30;color:#dfe4e8;font-size:11px}
+.header-action span{font-size:10px;color:#c0c7ce}
+.sheet-head{display:none}
+.sheet-backdrop{display:none}
+.mobile-dock{display:none}
+.help-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom));}
+.help-modal.open{display:flex}
+.help-backdrop{position:absolute;inset:0;background:rgba(4,7,10,.74);backdrop-filter:blur(5px)}
+.help-card{position:relative;width:min(680px,100%);max-height:min(84dvh,820px);display:flex;flex-direction:column;background:#20252a;border:1px solid #535c65;border-radius:12px;box-shadow:0 24px 80px #0008;overflow:hidden}
+.help-head{height:auto;min-height:66px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #414950;background:#1b2024}
+.help-head small{font:9px ui-monospace,monospace;letter-spacing:.14em;color:#d99483}
+.help-head h2{font-size:16px;margin:3px 0 0;font-weight:650}
+.help-head button{width:36px;height:36px;font-size:22px;padding:0}
+.help-body{overflow:auto;padding:6px 18px 18px;overscroll-behavior:contain}
+.help-body section{padding:12px 0;border-bottom:1px solid #394149}
+.help-body section:last-child{border:0}
+.help-body h3{font-size:12px;margin:0 0 6px;color:#e0a18f}
+.help-body p{font-size:12px;line-height:1.75;color:#c0c8cf;margin:4px 0}
+.help-warning{background:#332b25;margin:10px -8px 0;padding:12px 8px!important;border:1px solid #685344!important;border-radius:7px}
+@media(max-width:680px){
+  html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+  .app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  header{position:absolute;left:0;right:0;top:0;height:48px;min-height:48px;z-index:12;padding:0 9px;gap:8px}
+  .brandmark{width:27px;height:27px;flex:0 0 27px}
+  .brand{font-size:10px;letter-spacing:.12em}
+  .brand small{font-size:8px;letter-spacing:.10em}
+  .header-action{min-height:34px;padding:4px 8px;font-size:13px}
+  .header-action span{display:none}
+  .status{gap:5px;font-size:8px;letter-spacing:.04em;max-width:82px;white-space:nowrap;overflow:hidden}
+  .status #statusText{overflow:hidden;text-overflow:ellipsis}
+  .workspace{position:absolute;inset:48px 0 62px;display:block;min-height:0}
+  .main{position:absolute;inset:0;min-height:0;width:100%;height:100%;display:flex}
+  .toolbar{height:42px;min-height:42px;flex:0 0 42px;padding:0 7px;gap:5px}
+  .toolbtn{width:40px;height:36px;min-width:40px;font-size:18px;border-radius:7px}
+  .toolsep{margin:0 2px}
+  #cursorCoord{display:none}
+  #gpsTop{font-size:9px}
+  .stage{flex:1;min-height:0;height:auto;touch-action:none}
+  #mapCanvas{touch-action:none;user-select:none;-webkit-user-select:none}
+  .bottom{display:none}
+  aside#controlSheet{position:fixed;z-index:32;left:7px;right:7px;bottom:calc(68px + env(safe-area-inset-bottom));max-height:min(78dvh,760px);height:auto;display:block;overflow:auto;overscroll-behavior:contain;padding:0 13px 18px;border:1px solid #59626c;border-radius:15px;background:#20252a;box-shadow:0 18px 65px #0009;transform:translateY(calc(110% + 25px));transition:transform .22s ease;visibility:hidden;will-change:transform}
+  aside#controlSheet.open{transform:translateY(0);visibility:visible}
+  .sheet-head{position:sticky;top:0;z-index:3;margin:0 -13px 12px;padding:9px 13px 11px;display:flex;align-items:center;justify-content:space-between;background:#20252a;border-bottom:1px solid #414951;border-radius:15px 15px 0 0}
+  .sheet-head strong{font-size:12px;letter-spacing:.05em}
+  .sheet-grip{position:absolute;top:5px;left:50%;width:36px;height:3px;border-radius:4px;background:#65707a;transform:translateX(-50%)}
+  .sheet-head button{min-height:32px;padding:4px 9px}
+  .section{padding-bottom:11px}
+  .section-head{margin-bottom:8px;font-size:9px}
+  .rule{margin:0 0 12px}
+  .field{margin-top:8px}
+  .field label,.fieldtop,.rangehead,.checkrow{font-size:12px}
+  .select,input[type=number]{min-height:42px;font-size:14px;padding:9px 10px}
+  input[type=range]{height:28px}
+  .checkrow{min-height:36px;margin-top:6px;gap:10px}
+  .checkrow input{width:18px;height:18px}
+  button{min-height:40px;font-size:12px;padding:8px 11px;border-radius:7px}
+  .btnrow{gap:7px;margin-top:8px}
+  .btnrow button{min-height:42px}
+  .drop{min-height:52px;padding:10px;border-radius:8px}
+  .fileinfo,.readout,.cache-status{font-size:11px;padding:8px}
+  .route-stats{gap:5px}
+  .stat{padding:6px}
+  .stat b{font-size:11px}
+  .profile-wrap canvas{height:68px}
+  #gpsHistory{height:44px!important}
+  .mobile-dock{position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(62px + env(safe-area-inset-bottom));padding:4px 5px calc(5px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:rgba(25,29,33,.97);border-top:1px solid #414951;backdrop-filter:blur(12px)}
+  .mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:48px;padding:3px 2px;border:1px solid transparent;background:transparent;border-radius:8px;color:#aeb7c0;font-size:10px}
+  .mobile-dock .dock-icon{font-size:19px;line-height:1.15}
+  .mobile-dock button.dock-active,.mobile-dock button:active{color:#f0b09b;background:#373033;border-color:#79534e}
+  .sheet-backdrop.open{display:block;position:fixed;inset:48px 0 0;z-index:29;background:rgba(0,0,0,.42)}
+  .help-modal{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));align-items:flex-end}
+  .help-card{width:100%;max-height:88dvh;border-radius:14px 14px 9px 9px}
+  .help-head{min-height:58px;padding:11px 14px}
+  .help-body{padding:4px 14px 16px}
+  .help-body p{font-size:12px;line-height:1.7}
+  .empty-card{max-width:290px;padding:16px 18px}
+  .empty-card h1{font-size:14px}
+}
+@media(max-width:380px){
+  .brand small{letter-spacing:.06em}
+  .header-action{padding:4px 6px}
+  #gpsTop{display:none}
+  .route-stats{gap:4px}
+  .stat span{font-size:8px}
+  .stat b{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){aside#controlSheet,.help-modal,.progress span{transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brandmark">TL</div>
+  <div class="brand">TERRAIN LAB<small>OFFLINE HIKING NAVIGATOR · 5.2</small></div>
+  <div class="spacer"></div>
+  <button id="panelOpen" class="header-action" type="button" aria-label="操作パネルを開く" title="操作">☰ <span>操作</span></button>
+  <button id="helpOpen" class="header-action help-action" type="button" aria-label="使い方・注意事項" title="ガイド">? <span>ガイド</span></button>
+  <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">LOCAL ONLY</span></div>
+</header>
+<div class="workspace">
+<aside id="controlSheet" aria-label="操作パネル">
+  <div class="sheet-head"><span class="sheet-grip"></span><strong>操作パネル</strong><button id="panelClose" type="button" aria-label="閉じる">閉じる ×</button></div>
+  <section class="section" id="secPackage">
+    <div class="section-head"><span>01 / TERRAIN MAP PACKAGE</span><span class="index">.TERRAINLAB</span></div>
+    <div class="btnrow"><button id="terrainFilePick" class="primary">地図ファイルを追加</button><button id="terrainFolderPick">フォルダを追加</button></div>
+    <input id="terrainFiles" class="hidden" type="file" accept=".terrainlab,application/vnd.terrainlab,application/zip" multiple>
+    <input id="terrainFolderFiles" class="hidden" type="file" webkitdirectory directory multiple>
+    <div id="terrainQueueInfo" class="fileinfo">読み込み待ち：0ファイル</div>
+    <div class="btnrow"><button id="terrainImportQueue" class="primary" disabled>追加した地図を読み込む</button><button id="terrainQueueClear" disabled>キューを空にする</button></div>
+    <div id="terrainQueueList" class="fileinfo">.terrainlab ファイルを追加してください。</div>
+    <div id="terrainInfo" class="fileinfo">地形パッケージ：未読み込み</div>
+    <div id="packageList" class="tilelist"></div>
+    <div id="demInfo" class="hidden">DEM未読み込み</div><div id="crsInfo" class="hidden">座標参照系：未確認</div><div id="tileList" class="hidden"></div><div id="baseMapInfo" class="hidden"></div><button id="baseMapClear" class="hidden"></button>
+  </section>
+  <div class="rule"></div>
+  <section class="section" id="secDisplay">
+    <div class="section-head"><span>02 / TERRAIN DISPLAY</span><span class="index">PRE-RENDERED PNG</span></div>
+    <div class="range"><div class="rangehead"><label for="demOpacity">地形表示の不透明度</label><output id="demOpacityOut">100%</output></div><input id="demOpacity" type="range" min="20" max="100" value="100"></div>
+    <div id="pyramidInfo" class="fileinfo">ズームレベル：地図パッケージから自動選択</div>
+    <div class="hidden"><select id="renderMode"><option value="mrt">MRT</option></select><input id="slopeGain" value="100"><input id="valleyGain" value="100"><input id="denoise" value="80"><input id="lightAngle" value="315"><input id="vertical" value="100"><button id="rebuild"></button><button id="resetStyle"></button><output id="slopeGainOut"></output><output id="valleyGainOut"></output><output id="denoiseOut"></output><output id="lightAngleOut"></output><output id="verticalOut"></output></div>
+  </section>
+  <div class="rule"></div>
+  <section class="section" id="secGuides">
+    <div class="section-head"><span>03 / MAP GUIDES</span><span class="index">GENERATED</span></div>
+    <label class="checkrow"><input id="contours" type="checkbox"> 等高線を重ねる</label>
+    <div class="field"><label for="contourInterval">等高線間隔</label><select id="contourInterval" class="select"><option value="10">10 m</option><option value="20" selected>20 m</option><option value="50">50 m</option></select></div>
+    <label class="checkrow"><input id="coordGrid" type="checkbox" checked> 緯度・経度グリッドを表示</label>
+    <label class="checkrow"><input id="landformLabels" type="checkbox"> 地形判読情報を表示</label>
+    <div id="landformReadout" class="readout hidden">地図上の位置にカーソルを合わせてください</div>
+    <label class="checkrow"><input id="routeVisible" type="checkbox" checked> 読み込んだGPXルートを表示</label>
+  </section>
+  <div class="rule"></div>
+  <section class="section" id="secGPS">
+    <div class="section-head"><span>04 / GNSS POSITIONING</span><span class="index">DEVICE GPS</span></div>
+    <div class="gps-status"><span id="gpsIndicator" class="gps-indicator"></span><span id="gpsStateText" class="smallhint">GPS待機中</span></div>
+    <div class="btnrow"><button id="gpsStart" class="primary">GPS開始</button><button id="gpsStop" disabled>GPS停止</button></div>
+    <label class="checkrow"><input id="gpsFollow" type="checkbox" checked> 現在地を追従</label>
+    <div id="gpsReadout" class="readout">緯度 —<br>経度 —<br>測位精度 —</div>
+    <div id="gpsElevation" class="readout">GNSS高度 —<br>DEM標高 —</div>
+    <div id="gpsTime" class="smallhint">最終測位 —</div>
+    <div id="gpsReliability" class="readout">測位品質：待機中</div>
+    <canvas id="gpsHistory" width="620" height="90" style="width:100%;height:54px;display:block;margin-top:7px;background:#191d21;border:1px solid #363d45;border-radius:4px"></canvas>
+    <div class="btnrow"><button id="compassEnable">方位センサーを有効化</button><span id="headingValue" class="smallhint">方位 —</span></div>
+    <div class="btnrow"><button id="trackToggle">軌跡記録開始</button><button id="trackExport" disabled>GPX出力</button></div>
+  </section>
+  <div class="rule"></div>
+  <section class="section" id="secRoute">
+    <div class="section-head"><span>05 / ROUTE & PROFILE</span><span class="index">GPX</span></div>
+    <label class="drop" for="gpxFile"><span class="glyph">↗</span><span><b>GPXルートを読み込む</b><small>予定ルート・過去の軌跡</small></span></label>
+    <input id="gpxFile" class="hidden" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
+    <div id="routeInfo" class="fileinfo">GPXルート未読み込み</div>
+    <div class="route-stats"><div class="stat"><span>距離</span><b id="routeDistance">—</b></div><div class="stat"><span>累積上昇</span><b id="routeAscent">—</b></div><div class="stat"><span>累積下降</span><b id="routeDescent">—</b></div></div>
+    <div class="route-stats"><div class="stat"><span>残り距離</span><b id="routeRemaining">—</b></div><div class="stat"><span>所要時間目安</span><b id="routeETA">—</b></div><div class="stat"><span>ルート逸脱</span><b id="routeDeviation">—</b></div></div>
+    <div class="profile-wrap"><canvas id="profile" width="620" height="150"></canvas></div>
+    <div class="btnrow"><button id="routeFit" disabled>ルート全体を表示</button><button id="routeClear" disabled>ルート解除</button></div>
+  </section>
+  <div class="rule"></div>
+  <section class="section" id="secStorage">
+    <div class="section-head"><span>06 / OFFLINE STORAGE</span><span class="index">INDEXEDDB</span></div>
+    <div id="cacheStatus" class="cache-status">端末内保存領域を確認中…</div>
+    <div class="btnrow"><button id="cacheClear" class="danger">保存済み地図を全消去</button><button id="clearView">表示を解除</button></div>
+    <div class="hidden"><button id="cacheBackup"></button><button id="cacheRestore"></button><input id="backupFile" type="file"></div>
+  </section>
+  <div class="rule"></div>
+  <section class="section" id="secExport">
+    <div class="section-head"><span>07 / EXPORT</span><span class="index">LOCAL FILE</span></div>
+    <div class="btnrow"><button id="savePng">表示をPNG保存</button></div>
+  </section>
+</aside>
+<main class="main">
+  <div class="toolbar">
+    <button id="zoomIn" class="toolbtn" title="拡大">＋</button><button id="zoomOut" class="toolbtn" title="縮小">−</button><button id="fit" class="toolbtn" title="全域表示">⌗</button><span class="toolsep"></span><button id="gpsQuick" class="toolbtn" title="GPS開始／停止">◎</button>
+    <span class="toolbarlabel">TERRAIN VIEW</span><span id="mapNorth" class="coord">北 ↑</span><span id="mapScale" class="coord">縮尺 —</span><div class="spacer"></div><span id="cursorCoord" class="coord">LAT — / LON — / Z —</span><span id="gpsTop" class="coord">GPS —</span>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="mapCanvas" aria-label="地形表示。ドラッグで移動、二本指ピンチまたはホイールで拡大縮小"></canvas>
+    <div class="empty" id="emptyState"><div class="empty-card"><div class="empty-symbol">⌁</div><h1>地図を追加</h1><p>＋から .terrainlab を読み込みます</p><div class="hint">OFFLINE TERRAIN MAP</div></div></div>
+    <div class="progress" id="progress"><span id="progressBar"></span></div><div class="toast" id="toast"></div>
+  </div>
+  <div class="bottom"><span id="bottomStatus">待機中</span><span class="spacer"></span><span id="tileCount">0 terrain packages</span><span class="legend"><span>凹地</span><span class="legendbar"></span><span>急斜面</span></span><span id="scaleMode">MRT RELIEF</span></div>
+</main>
+</div>
+<div id="sheetBackdrop" class="sheet-backdrop" aria-hidden="true"></div>
+<nav id="mobileDock" class="mobile-dock" aria-label="地図操作">
+  <button type="button" data-mobile-action="map" class="dock-active"><span class="dock-icon">⌖</span><span>地図</span></button>
+  <button type="button" data-mobile-action="display"><span class="dock-icon">◈</span><span>表示</span></button>
+  <button type="button" data-mobile-action="gps"><span class="dock-icon">◎</span><span>GPS</span></button>
+  <button type="button" data-mobile-action="route"><span class="dock-icon">↗</span><span>ルート</span></button>
+  <button type="button" data-mobile-action="menu"><span class="dock-icon">☰</span><span>操作</span></button>
+</nav>
+<div id="helpModal" class="help-modal" aria-hidden="true">
+  <div class="help-backdrop" data-help-close></div>
+  <section class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <header class="help-head"><div><small>TERRAIN LAB 5.2</small><h2 id="helpTitle">ガイド・注意事項</h2></div><button id="helpClose" type="button" aria-label="閉じる">×</button></header>
+    <div class="help-body">
+      <section><h3>地図の操作</h3><p>1本指（マウス）で移動、2本指ピンチ（ホイール）で拡大・縮小します。⌗で全域表示、◎でGPS位置へ移動します。地図は端末内のPNGタイルを使い、通信しません。</p></section>
+      <section><h3>地図パッケージ</h3><p>TERRAIN STUDIOで作成した .terrainlab を読み込みます。複数パッケージを重ねて表示できます。ズーム階層に合わせてPNGを切り替え、画面内とその近傍だけを読み込みます。</p></section>
+      <section><h3>GPS・高度</h3><p>GPSには位置情報の許可とHTTPS等のセキュアな起動環境が必要です。Android Chromeでは位置情報設定も確認してください。測位円は端末の推定精度であり、必ずその範囲内にいる保証ではありません。GNSS高度とDEM標高は基準が異なるため別々に表示します。</p></section>
+      <section><h3>大容量パッケージ</h3><p>PNGは必要なタイルだけをZIP内から部分読み込みします。標高タイルもGPS地点・GPXルート付近で必要になったときに読み込み、メモリ上の保持数を制限します。大きなパッケージはIndexedDBへ自動コピーせず、現在のタブでのみ利用する場合があります。タブを閉じた後も使う場合は元ファイルを保管し、再度選択してください。</p><p>数十GBのパッケージをAndroid端末で確実に扱える保証はありません。端末の空き容量、メモリ、ZIP内のファイル数・索引サイズに依存します。巨大な一括データは地域ごとに分けることを推奨します。</p></section>
+      <section><h3>オフライン起動・ホーム画面</h3>
+        <p id="offlineShellStatus" role="status">オフライン機能を確認中…</p>
+        <p>初回はオンライン状態でこのページを開いてください。TERRAIN LAB本体、マニフェスト、アプリアイコンを端末内へ保存します。次回以降は圏外でもアプリ本体を起動できます。</p>
+        <p>Android Chromeではメニューから「アプリをインストール」または「ホーム画面に追加」を選択してください。iPhone/iPadではSafariの共有メニューから「ホーム画面に追加」を選択します。</p>
+        <button id="installPwaBtn" type="button" class="primary hidden">ホーム画面に追加</button>
+        <p>地図パッケージ（.terrainlab）はアプリ本体のキャッシュとは別管理です。端末内保存に成功したパッケージはIndexedDBから復元できます。大容量パッケージや保存容量が足りない場合は元ファイルを保管し、再選択してください。</p>
+      </section>
+      <section><h3>保存領域</h3><p>小～中規模パッケージはブラウザ内へ保存できますが、保存容量は端末・ブラウザの空き容量と設定に依存します。ブラウザのデータ削除や容量不足で消える場合があるため、元の .terrainlab を必ず保管してください。</p></section>
+      <section class="help-warning"><h3>登山での安全</h3><p>本アプリは地形把握を補助するもので、登山用の認証済みナビゲーション機器ではありません。GPSの誤差・測位停止・DEMの欠測や年代差があります。紙地図、コンパス、予備電源などを併用し、現在地を本アプリだけで断定しないでください。</p></section>
+    </div>
+  </section>
+</div>
+</div>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const canvas=$('mapCanvas'),ctx=canvas.getContext('2d',{alpha:false}),stage=$('stage');
+const DB_NAME='terrain-lab-offline-v5';
+const MAX_AUTO_CACHE_BYTES=/Android/i.test(navigator.userAgent)?256*1024*1024:512*1024*1024;
+const MAX_ZIP_INDEX_ENTRIES=/Android/i.test(navigator.userAgent)?350000:1200000;
+const MAX_TILE_CACHE=/Android/i.test(navigator.userAgent)?36:112;
+const MAX_TILE_PENDING=/Android/i.test(navigator.userAgent)?4:8;
+const MAX_TOTAL_TERRAIN_PENDING=/Android/i.test(navigator.userAgent)?5:12;
+const MAX_TOTAL_TERRAIN_CACHE=/Android/i.test(navigator.userAgent)?56:180;
+const MAX_HEIGHT_CACHE=/Android/i.test(navigator.userAgent)?5:14;
+const MAX_TOTAL_HEIGHT_CACHE=/Android/i.test(navigator.userAgent)?8:24;
+const PREFETCH_MARGIN_PX=256;
+const EARTH=40075016.68557849;
+const S={tiles:[],importQueue:new Map(),terrainPacks:[],terrainImageCache:new Map(),terrainImagePending:new Set(),baseMap:null,baseMapCache:new Map(),baseMapPending:new Set(),view:{cx:.5,cy:.5,scale:1},dpr:1,queued:false,busy:false,db:null,cacheReady:false,route:[],routeProfile:[],contourDirty:true,contourPromise:null,scaleTimer:null,reliefScaleKey:null,gps:{watch:null,fix:null,follow:true,centered:false,recording:false,track:[],heading:null,orientationOn:false,history:[],lastFixAt:0,staleTimer:null,heightRequestKey:null},routeNav:{remaining:0,deviation:null,offRoute:false}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rad=d=>d*Math.PI/180;
+const worldX=lon=>(lon+180)/360,worldLon=x=>x*360-180;
+const mercY=lat=>{const p=clamp(lat,-85.05112878,85.05112878)*Math.PI/180;return (1-Math.log(Math.tan(p)+1/Math.cos(p))/Math.PI)/2};
+const worldLat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+function setStatus(s,on=false){$('statusText').textContent=s;$('statusDot').classList.toggle('on',on)}
+function bottom(s){$('bottomStatus').textContent=s}
+function toast(s,ms=3000){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove('show'),ms)}
+function progress(v,show=true){$('progress').classList.toggle('show',show);$('progressBar').style.width=clamp(v,0,100)+'%'}
+function reliefScaleFactor(){const lat=worldLat(S.view.cy),mpp=EARTH*Math.cos(rad(lat))/Math.max(1,S.view.scale),raw=clamp(mpp/2,.5,4);return Math.pow(2,Math.round(Math.log2(raw)*2)/2)}
+function reliefScaleSignature(){return reliefScaleFactor().toFixed(3)}
+function updateScaleLabel(){const z=clamp(Math.round(Math.log2(Math.max(1,S.view.scale)/256)),0,24);$('scaleMode').textContent=`PNG PYRAMID · Z${z}`}
+function scheduleReliefScale(){/* PNG zoom pyramid: no client-side DEM re-render is required. */}
+function updateEmpty(){const has=S.terrainPacks.length>0;$('emptyState').classList.toggle('hidden',has);updateScaleLabel()}
+function stageSize(){const r=stage.getBoundingClientRect();return {w:Math.max(1,r.width),h:Math.max(1,r.height)}}
+function screenX(x){return (x-S.view.cx)*S.view.scale+stageSize().w/2}
+function screenY(y){return (y-S.view.cy)*S.view.scale+stageSize().h/2}
+function queueRender(){if(S.queued)return;S.queued=true;requestAnimationFrame(()=>{S.queued=false;render()})}
+function resize(){const {w,h}=stageSize();S.dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*S.dpr);canvas.height=Math.round(h*S.dpr);queueRender()}
+function bbox(){let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of S.terrainPacks){const b=p.manifest.bounds;if(!Array.isArray(b)||b.length!==4)continue;minX=Math.min(minX,worldX(b[0]));maxX=Math.max(maxX,worldX(b[2]));minY=Math.min(minY,mercY(b[3]));maxY=Math.max(maxY,mercY(b[1]))}if(!Number.isFinite(minX))return null;return {minX,maxX,minY,maxY}}
+function fitBounds(west,south,east,north){const {w,h}=stageSize(),pad=38,minX=worldX(west),maxX=worldX(east),minY=mercY(north),maxY=mercY(south),dx=Math.max(1e-9,maxX-minX),dy=Math.max(1e-9,maxY-minY);S.view.cx=(minX+maxX)/2;S.view.cy=(minY+maxY)/2;S.view.scale=Math.min((w-pad*2)/dx,(h-pad*2)/dy);queueRender()}
+function fit(){const b=bbox();if(!b)return;const {w,h}=stageSize(),pad=38,dx=Math.max(1e-9,b.maxX-b.minX),dy=Math.max(1e-9,b.maxY-b.minY);S.view.cx=(b.minX+b.maxX)/2;S.view.cy=(b.minY+b.maxY)/2;S.view.scale=Math.min((w-pad*2)/dx,(h-pad*2)/dy);queueRender()}
+function zoomAt(factor,px,py){const {w,h}=stageSize();px=px??w/2;py=py??h/2;const x=S.view.cx+(px-w/2)/S.view.scale,y=S.view.cy+(py-h/2)/S.view.scale;S.view.scale=clamp(S.view.scale*factor,1e-5,1e9);S.view.cx=x-(px-w/2)/S.view.scale;S.view.cy=y-(py-h/2)/S.view.scale;queueRender();scheduleReliefScale()}
+function local(el,name){for(const n of el.getElementsByTagName('*'))if(n.localName===name)return n;return null}
+function textLocal(el,name){const n=local(el,name);return n?(n.textContent||'').trim():''}
+function pair(s){const a=(s||'').trim().split(/[\s,]+/).map(Number);return a.length>=2&&a.slice(0,2).every(Number.isFinite)?a.slice(0,2):null}
+function identifyCRS(env){let raw=env.getAttribute('srsName')||'';for(let n=env.parentElement;n&&!raw;n=n.parentElement)raw=n.getAttribute?.('srsName')||'';const s=raw.toLowerCase();return {name:s.includes('jgd2024')?'JGD2024':s.includes('jgd2011')?'JGD2011':s.includes('jgd2000')?'JGD2000':s.includes('wgs84')||s.includes('4326')?'WGS84':'不明',raw}}
+function makeId(mesh='',type='',crs='',date=''){const key=[mesh,type,crs,date].filter(Boolean).join('|');return key?'gsi-'+encodeURIComponent(key):(globalThis.crypto?.randomUUID?.()||`dem-${Date.now()}-${Math.random().toString(16).slice(2)}`)}
+function tileKey(t){return [t.mesh||t.name,t.type||'',t.crs||'',t.date||''].join('|')}
+async function decodeFile(file){const bytes=new Uint8Array(await file.arrayBuffer());try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{return new TextDecoder('shift_jis').decode(bytes)}}
+function parseDemXML(xmlText,filename){
+  const doc=new DOMParser().parseFromString(xmlText,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw new Error(filename+': XML解析に失敗しました');
+  let dems=Array.from(doc.getElementsByTagName('*')).filter(n=>n.localName==='DEM');if(!dems.length&&local(doc.documentElement,'tupleList'))dems=[doc.documentElement];
+  const out=[];
+  for(const dem of dems){
+    const env=local(dem,'Envelope'),ge=local(dem,'GridEnvelope'),tuple=local(dem,'tupleList');if(!env||!ge||!tuple)continue;
+    const lo=pair(textLocal(env,'lowerCorner')),hi=pair(textLocal(env,'upperCorner')),low=pair(textLocal(ge,'low'))||[0,0],high=pair(textLocal(ge,'high'));if(!lo||!hi||!high)continue;
+    // GSI geographic GML: Envelope coordinate order is latitude, longitude.
+    const south=Math.min(lo[0],hi[0]),north=Math.max(lo[0],hi[0]),west=Math.min(lo[1],hi[1]),east=Math.max(lo[1],hi[1]);
+    const width=Math.round(high[0]-low[0]+1),height=Math.round(high[1]-low[1]+1);if(width<2||height<2||width*height>20000000)continue;
+    const coverage=local(dem,'GridFunction'),start=coverage?pair(textLocal(coverage,'startPoint')):null;
+    const sx=start?Math.round(start[0]-low[0]):0,sy=start?Math.round(start[1]-low[1]):0;
+    const seq=coverage?local(coverage,'sequenceRule'):null,order=seq?.getAttribute('order')||'+x-y';
+    if(!order.includes('+x')||!order.includes('-y'))throw new Error(filename+': 未対応のGML格子順序 '+order);
+    const data=new Float32Array(width*height);data.fill(NaN);const raw=tuple.textContent;const re=/([^,\s]+)\s*,\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/g;let m,n=0;
+    while((m=re.exec(raw))!==null&&n<width*height){const v=Number(m[2]);const x=sx+(n%width),y=sy+Math.floor(n/width);if(x>=0&&x<width&&y>=0&&y<height&&Number.isFinite(v)&&v>-9000)data[y*width+x]=v;n++}
+    let valid=0,min=Infinity,max=-Infinity;for(let i=0;i<data.length;i++){const z=data[i];if(Number.isFinite(z)){valid++;if(z<min)min=z;if(z>max)max=z}}
+    if(valid<Math.max(10,width*height*.05))continue;
+    const crs=identifyCRS(env),mesh=textLocal(dem,'mesh'),type=textLocal(dem,'type')||'DEM',date=textLocal(dem,'lfSpanFr')||textLocal(dem,'devDate');
+    if(n<width*height)throw new Error(filename+': 標高タプル数が格子サイズと一致しません（'+n+'/'+(width*height)+'）');
+    out.push({id:makeId(mesh,type,crs.name,date),name:filename,mesh,width,height,west,east,south,north,data,valid,min,max,type,crs:crs.name,crsRaw:crs.raw,date,reliefCanvas:null,contourCanvas:null,contourInterval:null});
+  }
+  if(!out.length)throw new Error(filename+': DEMグリッドを認識できませんでした（GSI GML版か確認してください）');return out;
+}
+async function processZip(file,onXML){
+  const buf=await file.arrayBuffer(),dv=new DataView(buf);let end=-1;for(let p=buf.byteLength-22;p>=Math.max(0,buf.byteLength-65558);p--){if(dv.getUint32(p,true)===0x06054b50){end=p;break}}if(end<0)throw new Error('ZIP中央ディレクトリがありません');
+  const count=dv.getUint16(end+10,true),dir=dv.getUint32(end+16,true),bytes=new Uint8Array(buf);let p=dir,found=0;
+  for(let i=0;i<count;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),size=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);const name=new TextDecoder().decode(bytes.subarray(p+46,p+46+nl));
+    if(/\.(xml|gml)$/i.test(name)&&!name.endsWith('/')){const lnl=dv.getUint16(off+26,true),lel=dv.getUint16(off+28,true),start=off+30+lnl+lel,compressed=bytes.subarray(start,start+size);let raw;if(method===0)raw=compressed;else if(method===8&&typeof DecompressionStream!=='undefined'){const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));raw=new Uint8Array(await new Response(stream).arrayBuffer())}else{p+=46+nl+el+cl;continue}await onXML(name.split('/').pop(),raw);found++}
+    p+=46+nl+el+cl;
+  }if(!found)throw new Error('ZIP内に対応するGML/XMLがありません');
+}
+
+// ---------- Import queue / folder traversal ----------
+const SUPPORTED_IMPORT_EXT=/\.(xml|gml|zip|tif|tiff|mbtiles)$/i;
+function fileQueueKey(f){return `${f.webkitRelativePath||f.relativePath||f.name}|${f.size}|${f.lastModified||0}`}
+function addFilesToQueue(files,quiet=false){let added=0,ignored=0;for(const f of files){if(!f||!SUPPORTED_IMPORT_EXT.test(f.name)){ignored++;continue}const k=fileQueueKey(f);if(!S.importQueue.has(k)){S.importQueue.set(k,f);added++}}updateImportQueue();if(!quiet&&(added||ignored))toast(`${added}ファイルを追加${ignored?` · 対象外 ${ignored}ファイルを拡張子で除外`:''}`);return {added,ignored}}
+function updateImportQueue(){const n=S.importQueue.size,files=[...S.importQueue.values()];const folderCount=new Set(files.map(f=>(f.webkitRelativePath||f.relativePath||'').split('/').slice(0,-1).join('/')).filter(Boolean)).size;$('queueInfo').textContent=`読み込み待ち：${n.toLocaleString()}ファイル${folderCount?` · フォルダ/階層 ${folderCount}`:''}`;$('demImportQueue').disabled=!n||S.busy;$('demQueueClear').disabled=!n}
+async function walkDirectoryHandle(handle,prefix=''){const result={files:[],ignored:0,folders:1};for await(const [name,h] of handle.entries()){if(h.kind==='file'){if(SUPPORTED_IMPORT_EXT.test(name)){const f=await h.getFile();try{Object.defineProperty(f,'relativePath',{value:prefix+name})}catch{}result.files.push(f)}else if(/\.[^.]+$/.test(name))result.ignored++}else if(h.kind==='directory'){const child=await walkDirectoryHandle(h,prefix+name+'/');result.files.push(...child.files);result.ignored+=child.ignored;result.folders+=child.folders}}return result}
+function readEntryDirectory(entry){return new Promise((resolve,reject)=>{const reader=entry.createReader(),all=[];const next=()=>reader.readEntries(async entries=>{if(!entries.length){resolve(all);return}try{for(const e of entries){if(e.isFile){const f=await new Promise((res,rej)=>e.file(res,rej));try{Object.defineProperty(f,'relativePath',{value:e.fullPath||f.name})}catch{}all.push(f)}else if(e.isDirectory)all.push(...await readEntryDirectory(e))}next()}catch(err){reject(err)}},reject);next()})}
+async function collectDropItems(items,filesFallback){const out=[];for(const item of items||[]){const entry=item.webkitGetAsEntry?.();if(entry){if(entry.isFile){const f=await new Promise((res,rej)=>entry.file(res,rej));try{Object.defineProperty(f,'relativePath',{value:entry.fullPath||f.name})}catch{}out.push(f)}else if(entry.isDirectory)out.push(...await readEntryDirectory(entry))}else{const f=item.getAsFile?.();if(f)out.push(f)}}return out.length?out:[...(filesFallback||[])]}
+async function chooseFolder(){if(window.showDirectoryPicker){try{const h=await window.showDirectoryPicker({mode:'read'});const result=await walkDirectoryHandle(h,h.name+'/');const r=addFilesToQueue(result.files,true);if(!result.files.length)toast('フォルダ内に対応するXML・GML・ZIP・GeoTIFF・MBTilesがありません');else toast(`${h.name}：${r.added.toLocaleString()}ファイル追加${result.ignored?` · 対象外 ${result.ignored.toLocaleString()}件除外`:''} · キュー合計 ${S.importQueue.size.toLocaleString()}件`,4500);return}catch(e){if(e.name==='AbortError')return;console.warn('Folder picker fallback',e)}}$('demFolderFiles').click()}
+async function processImportQueue(){if(!S.importQueue.size)return;const list=[...S.importQueue.values()],ok=await loadDemFiles(list);if(ok){S.importQueue.clear();updateImportQueue()}else toast('読み込みに成功したファイルがありません。キューを残しましたので、ファイルを確認して再試行できます',5500)}
+
+// ---------- Baseline GeoTIFF DEM reader (single-band, north-up, no/predictor-free DEFLATE) ----------
+async function inflateTiffChunk(bytes,compression){if(compression===1)return bytes;if(compression===8||compression===32946){if(typeof DecompressionStream==='undefined')throw new Error('このブラウザはDEFLATE圧縮GeoTIFFを展開できません');for(const fmt of ['deflate','deflate-raw']){try{return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer())}catch{}}throw new Error('GeoTIFFのDEFLATE展開に失敗しました')}throw new Error(`未対応のGeoTIFF圧縮方式です（${compression}）。無圧縮またはDEFLATEを使用してください`)}
+function parseGeoTiffTags(buffer){const u=new Uint8Array(buffer),v=new DataView(buffer);if(u.length<8)throw new Error('TIFFファイルが短すぎます');const bo=String.fromCharCode(u[0],u[1]),le=bo==='II';if(!le&&bo!=='MM')throw new Error('TIFFのバイトオーダーが不正です');if(v.getUint16(2,le)!==42)throw new Error('BigTIFFまたは未対応TIFF形式です');const ifd=v.getUint32(4,le);if(ifd+2>u.length)throw new Error('TIFF IFDが範囲外です');const n=v.getUint16(ifd,le),tags=new Map(),typeSize={1:1,2:1,3:2,4:4,5:8,6:1,7:1,8:2,9:4,10:8,11:4,12:8};
+  function getValues(type,count,off){const sz=typeSize[type];if(!sz)return [];const total=sz*count,pos=total<=4?off: v.getUint32(off,le);if(pos+total>u.length)throw new Error('TIFFタグの参照先がファイル範囲外です');const a=[];for(let i=0;i<count;i++){const q=pos+i*sz;let x;if(type===1||type===7)x=u[q];else if(type===2){let e=q;while(e<u.length&&u[e])e++;x=new TextDecoder().decode(u.subarray(q,e));a.push(x);break}else if(type===3)x=v.getUint16(q,le);else if(type===4)x=v.getUint32(q,le);else if(type===5)x=v.getUint32(q,le)/v.getUint32(q+4,le);else if(type===6)x=v.getInt8(q);else if(type===8)x=v.getInt16(q,le);else if(type===9)x=v.getInt32(q,le);else if(type===10)x=v.getInt32(q,le)/v.getInt32(q+4,le);else if(type===11)x=v.getFloat32(q,le);else if(type===12)x=v.getFloat64(q,le);a.push(x)}return a}
+  let pos=ifd+2;for(let i=0;i<n;i++,pos+=12){const tag=v.getUint16(pos,le),type=v.getUint16(pos+2,le),count=v.getUint32(pos+4,le);tags.set(tag,getValues(type,count,pos+8))}return {u,v,le,tags};}
+function inverseUTM(easting,northing,zone,north=true){const a=6378137,f=1/298.257223563,k0=.9996,e2=f*(2-f),ep2=e2/(1-e2),x=easting-500000,y=north?northing:northing-10000000,m=y/k0,mu=m/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2)),j1=3*e1/2-27*e1**3/32,j2=21*e1*e1/16-55*e1**4/32,j3=151*e1**3/96,j4=1097*e1**4/512,fp=mu+j1*Math.sin(2*mu)+j2*Math.sin(4*mu)+j3*Math.sin(6*mu)+j4*Math.sin(8*mu),s=Math.sin(fp),c=Math.cos(fp),t=Math.tan(fp),N=a/Math.sqrt(1-e2*s*s),R=a*(1-e2)/Math.pow(1-e2*s*s,1.5),D=x/(N*k0),q1=N*t/R/2,q2=(5+3*t*t+10*ep2*c*c-4*ep2*ep2*c**4-9*ep2)*D**4/24,q3=(61+90*t*t+298*ep2*c*c+45*t**4-252*ep2-3*ep2*ep2*c**4)*D**6/720,lat=fp-q1*D*D+q2-q3,q4=D,q5=(1+2*t*t+ep2*c*c)*D**3/6,q6=(5-2*ep2*c*c+28*t*t-3*ep2*ep2*c**4+8*ep2+24*t**4)*D**5/120,lon=(zone-1)*6-180+3+(q4-q5+q6)/c*180/Math.PI;return {lat:lat*180/Math.PI,lon}}
+async function parseGeoTiffFile(file){const buffer=await file.arrayBuffer(),{u,v,le,tags}=parseGeoTiffTags(buffer),tag=n=>tags.get(n)||[],first=n=>tag(n)[0];const width=Number(first(256)),height=Number(first(257)),bits=Number(first(258)||8),compression=Number(first(259)||1),spp=Number(first(277)||1),sampleFormat=Number(first(339)||1),predictor=Number(first(317)||1);if(!Number.isInteger(width)||!Number.isInteger(height)||width<2||height<2||width*height>50000000)throw new Error('GeoTIFFの画像サイズが不正または大きすぎます');if(spp!==1)throw new Error('複数バンドGeoTIFFは未対応です（単バンドDEMを指定してください）');if(![8,16,32,64].includes(bits)||!([1,2,3].includes(sampleFormat)))throw new Error(`未対応のGeoTIFF標本形式です（${bits}bit / sample format ${sampleFormat}）`);if(sampleFormat===3&&![32,64].includes(bits))throw new Error('浮動小数点GeoTIFFは32/64bitに対応します');if(predictor!==1&&predictor!==2)throw new Error(`未対応のGeoTIFF predictorです（${predictor}）`);if(sampleFormat===3&&predictor===2)throw new Error('浮動小数点データの水平差分predictorは未対応です');
+  const nodata=tag(42113)[0]!=null?Number.parseFloat(tag(42113)[0]):NaN,data=new Float32Array(width*height);data.fill(NaN);const bps=bits/8,readSample=(dv,o)=>sampleFormat===3?(bits===32?dv.getFloat32(o,le):dv.getFloat64(o,le)):bits===8?(sampleFormat===2?dv.getInt8(o):dv.getUint8(o)):bits===16?(sampleFormat===2?dv.getInt16(o,le):dv.getUint16(o,le)):bits===32?(sampleFormat===2?dv.getInt32(o,le):dv.getUint32(o,le)):Number(sampleFormat===2?dv.getBigInt64(o,le):dv.getBigUint64(o,le));
+  const tw=Number(first(322)||width),th=Number(first(323)||Number(first(278)||height)),tiled=!!tag(324).length,offsets=(tiled?tag(324):tag(273)).map(Number),counts=(tiled?tag(325):tag(279)).map(Number);if(!offsets.length||offsets.length!==counts.length)throw new Error('GeoTIFFのStrip/Tile情報がありません');
+  for(let k=0;k<offsets.length;k++){const raw=await inflateTiffChunk(u.subarray(offsets[k],offsets[k]+counts[k]),compression),dv=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);const cols=tiled?tw:width,rows=tiled?th:Math.min(th,height-k*th),y0=tiled?Math.floor(k/Math.ceil(width/tw))*th:k*th,x0=tiled?(k%Math.ceil(width/tw))*tw:0;if(raw.length<cols*rows*bps)throw new Error('GeoTIFFのデータブロックが不完全です');const temp=new Float64Array(cols*rows);for(let i=0;i<temp.length;i++)temp[i]=readSample(dv,i*bps);if(predictor===2){for(let y=0;y<rows;y++)for(let x=1;x<cols;x++)temp[y*cols+x]+=temp[y*cols+x-1]}
+    for(let y=0;y<rows&&y0+y<height;y++)for(let x=0;x<cols&&x0+x<width;x++){const z=temp[y*cols+x];if(Number.isFinite(z)&&(!Number.isFinite(nodata)||z!==nodata))data[(y0+y)*width+x]=z}if(k%16===15)await new Promise(requestAnimationFrame)}
+  const scale=tag(33550),tie=tag(33922),matrix=tag(34264);let px0=0,py0=0,X0,Y0,sx,sy;if(matrix.length>=16){const m=matrix;if(Math.abs(m[1])+Math.abs(m[4])+Math.abs(m[2])+Math.abs(m[6])>1e-10)throw new Error('回転・せん断を含むGeoTIFFは未対応です');sx=m[0];sy=-m[5];X0=m[3];Y0=m[7]}else{if(scale.length<2||tie.length<6)throw new Error('GeoTIFFにModelPixelScale/ModelTiepointがありません');sx=scale[0];sy=scale[1];px0=tie[0];py0=tie[1];X0=tie[3]-px0*sx;Y0=tie[4]+py0*sy}if(!(sx>0&&sy>0))throw new Error('南北・東西方向が標準的なGeoTIFFのみ対応します');
+  const keyDir=tag(34735),keys={};if(keyDir.length>=4){for(let i=0;i<keyDir[3];i++){const o=4+i*4;keys[keyDir[o]]=keyDir[o+3]}}const model=keys[1024]||(keys[3072]?1:2),epsg=keys[2048]||keys[3072]||4326,rasterType=keys[1025]||1,offset=rasterType===1?.5:0;const xy=(col,row)=>({x:X0+(col+offset)*sx,y:Y0-(row+offset)*sy});let transform;
+  if(model===2||[4326,6668,4612,4979].includes(epsg)){transform=q=>({lat:q.y,lon:q.x})}
+  else if(epsg===3857||epsg===900913){transform=q=>({lat:(2*Math.atan(Math.exp(q.y/6378137))-Math.PI/2)*180/Math.PI,lon:q.x/6378137*180/Math.PI})}
+  else if(epsg>=32601&&epsg<=32660){transform=q=>inverseUTM(q.x,q.y,epsg-32600,true)}
+  else if(epsg>=32701&&epsg<=32760){transform=q=>inverseUTM(q.x,q.y,epsg-32700,false)}
+  else throw new Error(`GeoTIFFの座標系 EPSG:${epsg} は未対応です。EPSG:4326/6668、3857、WGS84 UTM 326xx/327xxを使用してください`);
+  const tl=transform(xy(0,0)),tr=transform(xy(width-1,0)),bl=transform(xy(0,height-1)),br=transform(xy(width-1,height-1));const west=Math.min(tl.lon,tr.lon,bl.lon,br.lon),east=Math.max(tl.lon,tr.lon,bl.lon,br.lon),south=Math.min(tl.lat,tr.lat,bl.lat,br.lat),north=Math.max(tl.lat,tr.lat,bl.lat,br.lat);if(!(east>west&&north>south))throw new Error('GeoTIFFの地理範囲が不正です');
+  // Require a geographic-aligned grid; a local projection is represented by its corner envelope.
+  let valid=0,min=Infinity,max=-Infinity;for(const z of data)if(Number.isFinite(z)){valid++;min=Math.min(min,z);max=Math.max(max,z)}if(valid<10)throw new Error('GeoTIFFに有効な標高値がありません');const crsName=(model===2?'EPSG:'+epsg:'EPSG:'+epsg)+(epsg===6668?' / JGD2011':'');return [{id:makeId(file.name,'GeoTIFF DEM',crsName,''),name:file.name,mesh:file.name,width,height,west,east,south,north,data,valid,min,max,type:'GeoTIFF DEM',crs:crsName,crsRaw:`GeoTIFF EPSG:${epsg}`,date:'',reliefCanvas:null,contourCanvas:null,contourInterval:null}];}
+
+// ---------- Minimal read-only SQLite reader for raster MBTiles ----------
+function sqliteVarint(bytes,pos){let value=0;for(let i=0;i<9;i++){const b=bytes[pos+i];if(i===8)return {value:value*256+b,next:pos+9};value=value*128+(b&127);if(!(b&128))return {value,next:pos+i+1}}throw new Error('SQLite varint error')}
+function sqliteInt(bytes,off,n){let v=0;for(let i=0;i<n;i++)v=v*256+bytes[off+i];if(n<8&&bytes[off]&128)v-=Math.pow(2,n*8);return v}
+function sqliteRecord(payload){const h=sqliteVarint(payload,0),headEnd=h.value;let p=h.next,types=[];while(p<headEnd){const x=sqliteVarint(payload,p);types.push(x.value);p=x.next}let q=headEnd;return types.map(t=>{if(t===0)return null;if(t===8)return 0;if(t===9)return 1;if(t===7){const dv=new DataView(payload.buffer,payload.byteOffset+q,8),v=dv.getFloat64(0,false);q+=8;return v}if(t>=12){const n=t%2===0?(t-12)/2:(t-13)/2,raw=payload.subarray(q,q+n);q+=n;return t%2===0?raw:new TextDecoder().decode(raw)}const sizes={1:1,2:2,3:3,4:4,5:6,6:8};const n=sizes[t];if(!n)return null;const v=sqliteInt(payload,q,n);q+=n;return v})}
+function readSQLiteRows(buf,rootPage,callback){const bytes=new Uint8Array(buf),dv=new DataView(buf),pageSize0=dv.getUint16(16,false),pageSize=pageSize0===1?65536:pageSize0,reserved=bytes[20],usable=pageSize-reserved,maxLocal=usable-35,minLocal=Math.floor((usable-12)*32/255)-23,visited=new Set();if(pageSize<512||pageSize>65536)throw new Error('SQLite page size is invalid');
+  function page(pn){const off=(pn-1)*pageSize;if(pn<1||off+pageSize>bytes.length)throw new Error('SQLite page reference is outside the file');return off}
+  function payloadBytes(start,n,off){let local=n<=maxLocal?n:minLocal+((n-minLocal)%(usable-4));if(local>maxLocal)local=minLocal;const parts=[bytes.slice(start,start+local)];let got=local,over=local<n?dv.getUint32(start+local,false):0;while(got<n&&over){const oo=page(over),next=dv.getUint32(oo,false),take=Math.min(n-got,usable-4);parts.push(bytes.slice(oo+4,oo+4+take));got+=take;over=next;if(parts.length>10000)throw new Error('SQLite overflow chain too long')}if(got!==n)throw new Error('SQLite overflow payload truncated');const all=new Uint8Array(n);let k=0;for(const a of parts){all.set(a,k);k+=a.length}return all}
+  function walk(pn){if(visited.has(pn))return;visited.add(pn);const off=page(pn),hdr=off+(pn===1?100:0),kind=bytes[hdr],interior=kind===5,leaf=kind===13;if(!interior&&!leaf)throw new Error('MBTiles内のSQLiteテーブル形式が未対応です');const n=dv.getUint16(hdr+3,false),ptr0=hdr+(interior?12:8);for(let i=0;i<n;i++){const cell=dv.getUint16(ptr0+i*2,false)+off;if(interior){const child=dv.getUint32(cell,false);walk(child)}else{const p1=sqliteVarint(bytes,cell),p2=sqliteVarint(bytes,p1.next),start=p2.next,payload=payloadBytes(start,p1.value,off);callback(p2.value,sqliteRecord(payload))}}if(interior)walk(dv.getUint32(hdr+8,false))}
+  walk(rootPage)}
+function sqliteTableInfo(buf,name){const bytes=new Uint8Array(buf),dv=new DataView(buf),root=1,master=[];readSQLiteRows(buf,root,(rowid,v)=>master.push(v));const row=master.find(v=>String(v[1]).toLowerCase()===name.toLowerCase());if(!row)throw new Error(`MBTilesに${name}テーブルがありません`);const sql=String(row[4]||''),inside=sql.slice(sql.indexOf('(')+1,sql.lastIndexOf(')')),columns=inside.split(',').map(x=>x.trim().split(/\s+/)[0].replace(/["`\[\]]/g,'').toLowerCase());return {root:Number(row[3]),columns,sql}}
+async function getMBMeta(buf){const info=sqliteTableInfo(buf,'metadata'),out={};readSQLiteRows(buf,info.root,(id,v)=>{const name=v[info.columns.indexOf('name')],value=v[info.columns.indexOf('value')];if(name!=null)out[String(name)]=value});return out}
+async function importMBTiles(file){
+  // Keep the browser memory footprint bounded: SQLite is currently parsed in-memory.
+  if(file.size>250*1024*1024)throw new Error('MBTilesが250MBを超えています。端末のメモリ保護のため、地域を小さく分割したタイルセットを使用してください');
+  const buf=await file.arrayBuffer(),u=new Uint8Array(buf);if(u.length<100||new TextDecoder().decode(u.subarray(0,15))!=='SQLite format 3')throw new Error('有効なSQLite/MBTilesファイルではありません');
+  const meta=await getMBMeta(buf),info=sqliteTableInfo(buf,'tiles'),idx={z:info.columns.indexOf('zoom_level'),x:info.columns.indexOf('tile_column'),y:info.columns.indexOf('tile_row'),data:info.columns.indexOf('tile_data')};
+  if(Object.values(idx).some(x=>x<0))throw new Error('MBTilesのtilesテーブル列が標準仕様ではありません');
+  const fmt=String(meta.format||'').toLowerCase(),scheme=String(meta.scheme||'tms').toLowerCase();if(!['tms','xyz'].includes(scheme))throw new Error(`未対応のMBTiles schemeです（${scheme}）`);if(fmt==='pbf'||fmt==='mvt')throw new Error('ベクタータイル（PBF）は未対応です。PNG/JPEG/WebPのラスターMBTilesを使用してください');
+  if(fmt&&!['png','jpg','jpeg','webp'].includes(fmt))throw new Error(`未対応のMBTiles画像形式です（${fmt}）。PNG/JPEG/WebPを使用してください`);
+  if(!S.db)S.db=await openDB();
+  const minMax={min:30,max:0},batch=[],writes=[];let total=0,detected=fmt;
+  const flush=()=>{if(!batch.length)return;const rows=batch.splice(0),tx=S.db.transaction('mapTiles','readwrite'),st=tx.objectStore('mapTiles');for(const row of rows)st.put(row);writes.push(txDone(tx))};
+  readSQLiteRows(buf,info.root,(rowid,v)=>{
+    const z=Number(v[idx.z]),x=Number(v[idx.x]),ytms=Number(v[idx.y]),raw=v[idx.data];if(!Number.isInteger(z)||z<0||z>24||!Number.isInteger(x)||!Number.isInteger(ytms)||!(raw instanceof Uint8Array))return;
+    const n=2**z;if(x<0||x>=n||ytms<0||ytms>=n)return;const y=scheme==='xyz'?ytms:n-1-ytms;
+    let mime=detected==='jpg'||detected==='jpeg'?'image/jpeg':detected==='webp'?'image/webp':'image/png';
+    if(!fmt){if(raw[0]===0x89&&raw[1]===0x50)mime='image/png';else if(raw[0]===0xff&&raw[1]===0xd8)mime='image/jpeg';else if(raw.length>12&&String.fromCharCode(...raw.subarray(0,4))==='RIFF'&&String.fromCharCode(...raw.subarray(8,12))==='WEBP')mime='image/webp';else return;detected=mime==='image/png'?'png':mime==='image/jpeg'?'jpg':'webp'}
+    batch.push({key:`${z}/${x}/${y}`,z,x,y,blob:new Blob([raw],{type:mime})});minMax.min=Math.min(minMax.min,z);minMax.max=Math.max(minMax.max,z);total++;if(batch.length>=160)flush();
+  });
+  flush();await Promise.all(writes);
+  if(!total)throw new Error('ラスタータイルが見つかりません。PBF等のベクターMBTilesは現在未対応です');
+  const prior=S.baseMap||null,metaOut={id:'active',name:prior?.name?`${prior.name} + ${file.name}`:file.name,format:prior&&prior.format!==detected?'mixed':(detected||prior?.format||'png'),minZoom:Math.min(Number(prior?.minZoom??30),Number(meta.minzoom??minMax.min)),maxZoom:Math.max(Number(prior?.maxZoom??0),Number(meta.maxzoom??minMax.max)),bounds:meta.bounds||prior?.bounds||'',tileCount:Number(prior?.tileCount||0)+total,storedAt:Date.now()};
+  const tx=S.db.transaction('mapMeta','readwrite');tx.objectStore('mapMeta').put(metaOut);await txDone(tx);
+  for(const b of S.baseMapCache.values())b.close?.();S.baseMapCache.clear();S.baseMapPending.clear();S.baseMap={...metaOut};if(!S.tiles.length){const bounds=metaOut.bounds.split(',').map(Number);if(bounds.length===4&&bounds.every(Number.isFinite))fitBounds(bounds[0],bounds[1],bounds[2],bounds[3])}$('baseMapInfo').textContent=`${metaOut.name}\n${String(metaOut.format).toUpperCase()} · 約${metaOut.tileCount.toLocaleString()}タイル · zoom ${metaOut.minZoom}–${metaOut.maxZoom}`;$('baseMapClear').disabled=false;queueRender();toast(`オフライン地図を追加しました（${total.toLocaleString()}タイル）`,5000)
+}
+
+async function requestBaseTile(z,x,y){if(!S.db||!S.baseMap)return;const key=`${z}/${x}/${y}`;if(S.baseMapCache.has(key)||S.baseMapPending.has(key)||S.baseMapPending.size>=MAX_TILE_PENDING)return;S.baseMapPending.add(key);try{const tx=S.db.transaction('mapTiles','readonly'),req=tx.objectStore('mapTiles').get(key);const row=await new Promise((res,rej)=>{req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});if(row?.blob){const bmp=await createImageBitmap(row.blob);S.baseMapCache.set(key,bmp);while(S.baseMapCache.size>MAX_TILE_CACHE){const first=S.baseMapCache.keys().next().value,old=S.baseMapCache.get(first);old?.close?.();S.baseMapCache.delete(first)}}}catch(e){console.warn('base map tile read failed',e)}finally{S.baseMapPending.delete(key);queueRender()}}
+function drawBaseMap(w,h){if(!S.baseMap)return;const z=clamp(Math.round(Math.log2(Math.max(1,S.view.scale)/256)),S.baseMap.minZoom,S.baseMap.maxZoom),n=2**z,scale=Math.max(1e-9,S.view.scale),marginPx=PREFETCH_MARGIN_PX,left=S.view.cx+(-marginPx-w/2)/scale,right=S.view.cx+(w+marginPx-w/2)/scale,top=S.view.cy+(-marginPx-h/2)/scale,bottom=S.view.cy+(h+marginPx-h/2)/scale,visL=S.view.cx-w/(2*scale),visR=S.view.cx+w/(2*scale),visT=S.view.cy-h/(2*scale),visB=S.view.cy+h/(2*scale),x0=Math.max(0,Math.floor(left*n)),x1=Math.min(n-1,Math.floor(right*n)),y0=Math.max(0,Math.floor(top*n)),y1=Math.min(n-1,Math.floor(bottom*n));
+  for(const [key,img] of S.baseMapCache){const [cz,cx,cy]=key.split('/').map(Number),tx0=cx/2**cz,tx1=(cx+1)/2**cz,ty0=cy/2**cz,ty1=(cy+1)/2**cz;if(cz!==z||tx1<left||tx0>right||ty1<top||ty0>bottom){img.close?.();S.baseMapCache.delete(key)}}
+  if((x1-x0+1)*(y1-y0+1)>180)return;ctx.save();ctx.imageSmoothingEnabled=true;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const sx=screenX(x/n),sy=screenY(y/n),size=scale/n,key=`${z}/${x}/${y}`,visible=sx<w&&sx+size>0&&sy<h&&sy+size>0,near=sx+size>=-marginPx&&sx<=w+marginPx&&sy+size>=-marginPx&&sy<=h+marginPx;if(!near)continue;const img=S.baseMapCache.get(key);if(img){if(visible){S.baseMapCache.delete(key);S.baseMapCache.set(key,img);ctx.drawImage(img,sx,sy,size,size)}}else requestBaseTile(z,x,y)}ctx.restore()}
+
+async function restoreBaseMap(){if(!S.db||!S.db.objectStoreNames.contains('mapMeta'))return;const tx=S.db.transaction('mapMeta','readonly'),q=tx.objectStore('mapMeta').get('active');const meta=await new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(meta){S.baseMap=meta;if(!S.tiles.length){const bounds=String(meta.bounds||'').split(',').map(Number);if(bounds.length===4&&bounds.every(Number.isFinite))fitBounds(bounds[0],bounds[1],bounds[2],bounds[3])}$('baseMapInfo').textContent=`${meta.name}\n${String(meta.format).toUpperCase()} · 約${Number(meta.tileCount).toLocaleString()}タイル · zoom ${meta.minZoom}–${meta.maxZoom}`;$('baseMapClear').disabled=false;queueRender()}}
+async function clearBaseMap(){if(!confirm('保存済みオフライン地図を削除しますか？'))return;try{if(!S.db)S.db=await openDB();for(const b of S.baseMapCache.values())b.close?.();S.baseMapCache.clear();S.baseMapPending.clear();S.baseMap=null;const tx=S.db.transaction(['mapTiles','mapMeta'],'readwrite');tx.objectStore('mapTiles').clear();tx.objectStore('mapMeta').clear();await txDone(tx);$('baseMapInfo').textContent='オフライン地図：未読み込み';$('baseMapClear').disabled=true;queueRender();await updateCacheStatus();toast('オフライン地図を削除しました')}catch(e){toast('地図削除に失敗：'+e.message,5000)}}
+async function loadDemFiles(files){if(!files.length||S.busy)return;S.busy=true;updateImportQueue();setStatus('DATA IMPORTING…');bottom('データ解析中');progress(2);const additions=[],errors=[];let mapsLoaded=0;
+  try{for(let i=0;i<files.length;i++){const f=files[i],name=f.name.toLowerCase();try{const onXML=async(n,bytes)=>{try{additions.push(...parseDemXML(await decodeBytes(bytes),n))}catch(e){errors.push(e.message)}};if(/\.zip$/i.test(name))await processZip(f,onXML);else if(/\.(xml|gml)$/i.test(name))await onXML(f.name,new Uint8Array(await f.arrayBuffer()));else if(/\.(tif|tiff)$/i.test(name))additions.push(...await parseGeoTiffFile(f));else if(/\.mbtiles$/i.test(name)){await importMBTiles(f);mapsLoaded++}else errors.push(f.name+': 未対応形式として除外');}catch(e){errors.push(f.name+': '+e.message)}progress(5+(i+1)/files.length*20,true);await new Promise(requestAnimationFrame)}
+    if(!additions.length&&!mapsLoaded)throw new Error(errors[0]||'対応するDEM・GeoTIFF・MBTilesを読み込めませんでした');
+    if(additions.length){for(const t of additions){const old=S.tiles.findIndex(q=>tileKey(q)===tileKey(t));if(old>=0)S.tiles.splice(old,1);S.tiles.push(t)}updateTileUI();updateEmpty();fit();S.reliefScaleKey=reliefScaleSignature();updateGPSUI();bottom('地形表現を計算中');await rebuildRelief();try{await saveTiles(additions)}catch(e){toast(`読み込み成功・DEMの端末内保存は失敗：${e.message}`,5500)}if(S.route.length)updateRouteProfile()}
+    setStatus('LOCAL MODE · DATA READY',true);updateCRSInfo();const msg=[additions.length?`${additions.length}メッシュ/ラスタ`:null,mapsLoaded?`${mapsLoaded}地図セット`:null].filter(Boolean).join(' + ');toast(`${msg}を読み込みました`+(errors.length?`（除外・エラー ${errors.length}件）`:''),5000);if(errors.length)console.warn('Import warnings',errors);return true;
+  }catch(e){toast(e.message,6000);bottom('データ読み込みエラー');setStatus('LOCAL MODE');return false}
+  finally{S.busy=false;progress(0,false);updateEmpty();updateImportQueue();queueRender();updateCacheStatus()}
+}
+async function decodeBytes(bytes){try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{return new TextDecoder('shift_jis').decode(bytes)}}
+function analyzeMosaic(){let joined=0,gapped=0,incompatible=0;for(let i=0;i<S.tiles.length;i++)for(let j=i+1;j<S.tiles.length;j++){const a=S.tiles[i],b=S.tiles[j];if(a.crs!==b.crs||a.type!==b.type){incompatible++;continue}const ax=(a.east-a.west)/(a.width-1),ay=(a.north-a.south)/(a.height-1),bx=(b.east-b.west)/(b.width-1),by=(b.north-b.south)/(b.height-1),tolX=Math.max(ax,bx)*1.5,tolY=Math.max(ay,by)*1.5;const latOverlap=Math.min(a.north,b.north)-Math.max(a.south,b.south),lonOverlap=Math.min(a.east,b.east)-Math.max(a.west,b.west);let gap=Infinity,step=Infinity;if(latOverlap>Math.min(ay,by)*.5){gap=Math.min(Math.abs(a.east-b.west),Math.abs(b.east-a.west));step=Math.max(ax,bx)}if(lonOverlap>Math.min(ax,bx)*.5){const g=Math.min(Math.abs(a.north-b.south),Math.abs(b.north-a.south));if(g<gap){gap=g;step=Math.max(ay,by)}}if(gap<=step*.75)joined++;else if(gap<=step*2.5)gapped++}return {joined,gapped,incompatible}}
+function updateTileUI(){const list=$('packageList');if(!list)return;list.innerHTML='';let png=0,heights=0;for(const p of S.terrainPacks){const row=document.createElement('div');row.className='tileitem';const label=document.createElement('span');label.textContent=`${p.name} · z${p.manifest.minZoom}–${p.manifest.maxZoom}${p.sessionOnly?' · セッションのみ':''}`;row.appendChild(label);const b=document.createElement('button');b.textContent='×';b.title='このパッケージを表示・キャッシュから削除';b.onclick=()=>removeTerrainPackage(p.id);row.appendChild(b);list.appendChild(row);png+=p.pngCount;heights+=p.heightCount}$('terrainInfo').textContent=S.terrainPacks.length?`${S.terrainPacks.length}パッケージ · PNG ${png.toLocaleString()}タイル · 標高補助 ${heights.toLocaleString()}タイル`:'地形パッケージ：未読み込み';$('tileCount').textContent=`${S.terrainPacks.length} packages · ${png.toLocaleString()} PNG`;if($('pyramidInfo'))$('pyramidInfo').textContent=S.terrainPacks.length?S.terrainPacks.map(p=>`${p.name}: z${p.manifest.minZoom}–${p.manifest.maxZoom}`).join('\n'):'ズームレベル：地図パッケージから自動選択';updateEmpty()}
+function updateCRSInfo(){const a=[...new Set(S.terrainPacks.flatMap(p=>p.manifest.crs||[]))];$('crsInfo').textContent=a.length?`パッケージ座標：${a.join(' / ')} · PNGタイルはWeb Mercator / XYZ`:'座標参照系：未確認'}
+function metersPerPixelLon(t){return (t.east-t.west)*111319.490793*Math.cos(rad((t.north+t.south)/2))/(t.width-1)}
+function findTileFor(lat,lon,skip=null){for(const t of S.tiles){if(t===skip)continue;if(lat>=t.south-1e-10&&lat<=t.north+1e-10&&lon>=t.west-1e-10&&lon<=t.east+1e-10)return t}return null}
+function sampleTile(t,lat,lon){const fx=clamp((lon-t.west)/(t.east-t.west)*(t.width-1),0,t.width-1),fy=clamp((t.north-lat)/(t.north-t.south)*(t.height-1),0,t.height-1);const x0=Math.floor(fx),y0=Math.floor(fy),x1=Math.min(t.width-1,x0+1),y1=Math.min(t.height-1,y0+1),ax=fx-x0,ay=fy-y0;const a=[t.data[y0*t.width+x0],t.data[y0*t.width+x1],t.data[y1*t.width+x0],t.data[y1*t.width+x1]],w=[(1-ax)*(1-ay),ax*(1-ay),(1-ax)*ay,ax*ay];let sum=0,ws=0;for(let i=0;i<4;i++)if(Number.isFinite(a[i])){sum+=a[i]*w[i];ws+=w[i]}return ws>0?sum/ws:null}
+function sampleElevation(lat,lon,prefer=null){
+  // Choose the finest available DEM; blend only matching-resolution tiles at shared edges.
+  const hits=[];
+  for(const t of S.tiles){if(prefer&&(t.type!==prefer.type||t.crs!==prefer.crs))continue;if(lat<t.south-1e-10||lat>t.north+1e-10||lon<t.west-1e-10||lon>t.east+1e-10)continue;const v=sampleTile(t,clamp(lat,t.south,t.north),clamp(lon,t.west,t.east));if(v!==null){const rx=metersPerPixelLon(t),ry=(t.north-t.south)*111132.92/(t.height-1);hits.push({v,res:Math.sqrt(rx*ry),crs:t.crs})}}
+  if(!hits.length)return null;const best=Math.min(...hits.map(x=>x.res));const sameRef=prefer?.crs||hits.filter(x=>x.res<=best*1.08).sort((a,b)=>({JGD2024:0,JGD2011:1,WGS84:2}[a.crs]??9)-({JGD2024:0,JGD2011:1,WGS84:2}[b.crs]??9))[0].crs;let sum=0,count=0;for(const h of hits)if(h.crs===sameRef&&h.res<=best*1.08){sum+=h.v;count++}return count?sum/count:null;
+}
+function trimGlobalHeightCache(){let total=0;for(const p of S.terrainPacks)total+=p.heightCache.size;while(total>MAX_TOTAL_HEIGHT_CACHE){let victimPack=null,victimKey=null;for(const p of S.terrainPacks){if(p.heightCache.size){victimPack=p;victimKey=p.heightCache.keys().next().value;break}}if(!victimPack)break;const t=victimPack.heightCache.get(victimKey);victimPack.heightCache.delete(victimKey);S.tiles=S.tiles.filter(q=>q!==t);total--}}
+function evictHeightTiles(pack){while(pack.heightCache.size>MAX_HEIGHT_CACHE){const key=pack.heightCache.keys().next().value,t=pack.heightCache.get(key);pack.heightCache.delete(key);S.tiles=S.tiles.filter(q=>q!==t)}}
+async function ensureTerrainHeightAt(lat,lon){
+  if(!S.terrainPacks.length||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+  for(const pack of S.terrainPacks){const b=pack.manifest.bounds;if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;const z=Number(pack.manifest.heightZoom);if(!Number.isInteger(z)||z<0||z>24)continue;const n=2**z,x=clamp(Math.floor(worldX(lon)*n),0,n-1),y=clamp(Math.floor(mercY(lat)*n),0,n-1),key=`height/${z}/${x}/${y}.f32`,rec=pack.heightEntries.get(key);if(!rec)continue;
+    if(pack.heightCache.has(key)){const t=pack.heightCache.get(key);pack.heightCache.delete(key);pack.heightCache.set(key,t);return t}
+    if(pack.heightPending.has(key))return await pack.heightPending.get(key);
+    const task=(async()=>{const raw=await readTerrainZipEntry(pack.blob,rec);if(raw.byteLength!==256*256*4)throw new Error(`${key}: 標高タイルのサイズが不正です`);const copy=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),data=new Float32Array(copy);let valid=0,min=Infinity,max=-Infinity;for(const v of data)if(Number.isFinite(v)){valid++;if(v<min)min=v;if(v>max)max=v}if(!valid)return null;const t={id:`terrainlab-${pack.id}-${z}-${x}-${y}`,name:pack.name,mesh:`${pack.id}:${z}/${x}/${y}`,width:256,height:256,west:worldLon(x/n),east:worldLon((x+1)/n),north:worldLat(y/n),south:worldLat((y+1)/n),data,valid,min,max,type:'terrainlab-height',crs:(pack.manifest.crs||[]).join('/'),crsRaw:'Web Mercator / lazy Float32 tile',date:pack.manifest.createdAt};pack.heightCache.set(key,t);S.tiles=S.tiles.filter(q=>q.id!==t.id);S.tiles.push(t);evictHeightTiles(pack);trimGlobalHeightCache();return t})();pack.heightPending.set(key,task);try{return await task}catch(e){console.warn('Elevation tile read failed',key,e);return null}finally{pack.heightPending.delete(key)}
+  }return null;
+}
+
+function blendTileEdge(t,lat,lon,x,y,own){let sum=own,weight=1;const near=[1,.5,.15],dx=(t.east-t.west)/(t.width-1),dy=(t.north-t.south)/(t.height-1);for(const o of S.tiles){if(o===t||o.type!==t.type||o.crs!==t.crs)continue;const ox=(o.east-o.west)/(o.width-1),oy=(o.north-o.south)/(o.height-1),options=[];if(x<=2&&Math.abs(o.east-t.west)<=Math.max(dx,ox)*.75&&lat>=o.south-1e-10&&lat<=o.north+1e-10)options.push({lat,lon:o.east,w:near[x]||0});if(x>=t.width-3&&Math.abs(o.west-t.east)<=Math.max(dx,ox)*.75&&lat>=o.south-1e-10&&lat<=o.north+1e-10)options.push({lat,lon:o.west,w:near[t.width-1-x]||0});if(y<=2&&Math.abs(o.south-t.north)<=Math.max(dy,oy)*.75&&lon>=o.west-1e-10&&lon<=o.east+1e-10)options.push({lat:o.south,lon,w:near[y]||0});if(y>=t.height-3&&Math.abs(o.north-t.south)<=Math.max(dy,oy)*.75&&lon>=o.west-1e-10&&lon<=o.east+1e-10)options.push({lat:o.north,lon,w:near[t.height-1-y]||0});options.sort((a,b)=>b.w-a.w);const q=options[0];if(q?.w){const v=sampleTile(o,clamp(q.lat,o.south,o.north),clamp(q.lon,o.west,o.east));if(v!==null){sum+=v*q.w;weight+=q.w}}}return sum/weight}
+
+function gridRaw(t,x,y){
+  const lat=t.north-y*(t.north-t.south)/(t.height-1),lon=t.west+x*(t.east-t.west)/(t.width-1);
+  const inside=x>=0&&x<t.width&&y>=0&&y<t.height;
+  if(inside){const v=t.data[y*t.width+x];if(Number.isFinite(v)){if(x<3||x>=t.width-3||y<3||y>=t.height-3)return blendTileEdge(t,lat,lon,x,y,v);return v}}
+  const shared=sampleElevation(lat,lon,t);if(shared!==null)return shared;
+  const cx=clamp(x,0,t.width-1),cy=clamp(y,0,t.height-1),v=t.data[cy*t.width+cx];return Number.isFinite(v)?v:NaN;
+}
+function queryRect(integral,count,stride,x0,y0,x1,y1){const a=y0*stride+x0,b=y0*stride+x1,c=y1*stride+x0,d=y1*stride+x1;const n=count[d]-count[b]-count[c]+count[a];if(!n)return null;return (integral[d]-integral[b]-integral[c]+integral[a])/n}
+async function buildRelief(t,index,total){
+  const w=t.width,h=t.height,lat=(t.north+t.south)/2,dx=Math.max(.1,metersPerPixelLon(t)),dy=Math.max(.1,(t.north-t.south)*111132.92/(h-1));
+  const noise=Number($('denoise').value)/100,vertical=Number($('vertical').value)/100,slopeGain=Number($('slopeGain').value)/100,valleyGain=Number($('valleyGain').value)/100;
+  const scaleFactor=reliefScaleFactor(),r1=clamp(Math.round(9*scaleFactor/Math.sqrt(dx*dy)),3,40),r2=clamp(Math.round(45*scaleFactor/Math.sqrt(dx*dy)),8,180),pad=r2+6,pw=w+2*pad,ph=h+2*pad,stride=pw+1;
+  const raw=new Float32Array(pw*ph);raw.fill(NaN);
+  for(let y=0;y<ph;y++){for(let x=0;x<pw;x++)raw[y*pw+x]=gridRaw(t,x-pad,y-pad);if(y%30===29){progress(27+(index+y/ph)/Math.max(1,total)*10,true);await new Promise(requestAnimationFrame)}}
+  // Directional anti-striping filter: 9-tap binomial kernel only across raster rows.
+  // Its ~2-cell scale suppresses row-wise acquisition noise while preserving east-west lineaments.
+  const smooth=new Float32Array(raw.length);smooth.fill(NaN);const k=[1,8,28,56,70,56,28,8,1],strength=noise;
+  for(let y=4;y<ph-4;y++){for(let x=0;x<pw;x++){const at=y*pw+x,center=raw[at];if(!Number.isFinite(center))continue;let sm=0,sw=0;for(let j=-4;j<=4;j++){const v=raw[(y+j)*pw+x];if(Number.isFinite(v)){const weight=k[j+4];sm+=v*weight;sw+=weight}}const filtered=sw?sm/sw:center;smooth[at]=center*(1-strength)+filtered*strength}if(y%30===0){progress(38+(index+y/ph)/Math.max(1,total)*8,true);await new Promise(requestAnimationFrame)}}
+  const sums=new Float64Array((ph+1)*(pw+1)),counts=new Uint32Array((ph+1)*(pw+1));
+  for(let y=1;y<=ph;y++){let rs=0,rc=0;for(let x=1;x<=pw;x++){const v=smooth[(y-1)*pw+x-1];if(Number.isFinite(v)){rs+=v;rc++}const q=y*stride+x,up=(y-1)*stride+x;sums[q]=sums[up]+rs;counts[q]=counts[up]+rc}if(y%38===0){progress(46+(index+y/ph)/Math.max(1,total)*8,true);await new Promise(requestAnimationFrame)}}
+  const image=new ImageData(w,h),p=image.data,mode=$('renderMode').value,az=rad(Number($('lightAngle').value)),alt=rad(42),lx=-Math.sin(az)*Math.cos(alt),ly=Math.cos(az)*Math.cos(alt),lz=Math.sin(alt);
+  const get=(x,y,fallback)=>{const v=smooth[(y+pad)*pw+(x+pad)];return Number.isFinite(v)?v:fallback};
+  const mean=(x,y,r)=>queryRect(sums,counts,stride,x+pad-r,y+pad-r,x+pad+r+1,y+pad+r+1);
+  const smoothstep=(a,b,v)=>{const q=clamp((v-a)/(b-a),0,1);return q*q*(3-2*q)};
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const z=get(x,y),i=(y*w+x)*4;if(!Number.isFinite(t.data[y*w+x])){p[i+3]=0;continue}
+      const west=get(x-1,y,z),east=get(x+1,y,z),north=get(x,y-1,z),south=get(x,y+1,z);
+      const gx=(east-west)/(2*dx)*vertical,gy=(north-south)/(2*dy)*vertical,slope=Math.atan(Math.hypot(gx,gy))*180/Math.PI;
+      const normal=Math.sqrt(gx*gx+gy*gy+1),nx=-gx/normal,ny=-gy/normal,nz=1/normal;
+      const shade=clamp(nx*lx+ny*ly+nz*lz,0,1);
+      const m1=mean(x,y,r1),m2=mean(x,y,r2),small=m1===null?0:z-m1,large=m2===null?0:z-m2;
+      const concavity=Math.max(0,-(small*.35+large*.65)),convexity=Math.max(0,small*.35+large*.65);
+      const red=smoothstep(1.5,43,slope)*.88*slopeGain;
+      const cyan=smoothstep(.20,3.8,concavity)*.78*valleyGain;
+      const warm=smoothstep(.3,4.5,convexity)*.10;
+      let R=247,G=246,B=239;
+      if(mode==='mrt'){ // Independent multi-scale red/cyan relief tint; not the MPI-RRIM formula.
+        R=R*(1-red)+188*red;G=G*(1-red)+39*red;B=B*(1-red)+46*red;
+        R=R*(1-cyan)+39*cyan;G=G*(1-cyan)+157*cyan;B=B*(1-cyan)+164*cyan;
+        R=R*(1-warm)+255*warm;G=G*(1-warm)+236*warm;B=B*(1-warm)+213*warm;
+        const light=.94+.10*shade;R*=light;G*=light;B*=light;
+      }else if(mode==='slope'){
+        const q=clamp(slope/55,0,1);R=245*(1-q)+70*q;G=245*(1-q)+45*q;B=245*(1-q)+43*q;
+      }else if(mode==='curvature'){
+        const q=clamp((small*.55+large*.45)/3,-1,1);if(q<0){const a=-q;R=247*(1-a)+38*a;G=246*(1-a)+148*a;B=239*(1-a)+158*a}else{R=247;G=246*(1-q)+183*q;B=239*(1-q)+157*q}
+        const light=.90+.13*shade;R*=light;G*=light;B*=light;
+      }else if(mode==='landform'){
+        const tpi=small*.35+large*.65,q=clamp(tpi/7,-1,1),v=Math.abs(q);if(q<-.08){R=245*(1-v)+35*v;G=243*(1-v)+139*v;B=235*(1-v)+151*v}else if(q>.08){R=245*(1-v)+184*v;G=243*(1-v)+65*v;B=235*(1-v)+55*v}else{R=245;G=243;B=235}const light=.88+.16*shade;R*=light;G*=light;B*=light;
+      }else if(mode==='aspect'){
+        const aspect=(Math.atan2(-gx,gy)*180/Math.PI+360)%360,hue=aspect/60,c=1,sat=clamp(slope/35,0,1),xv=c*(1-Math.abs(hue%2-1)),rgb=hue<1?[c,xv,0]:hue<2?[xv,c,0]:hue<3?[0,c,xv]:hue<4?[0,xv,c]:hue<5?[xv,0,c]:[c,0,xv],m=1-sat;R=(rgb[0]*sat+m)*245;G=(rgb[1]*sat+m)*245;B=(rgb[2]*sat+m)*245;
+      }else if(mode==='hillshade'){
+        const q=clamp(.28+.72*shade,0,1);R=G=B=245*q;
+      }else{
+        const q=clamp((z-t.min)/Math.max(1,t.max-t.min),0,1);R=238-55*q;G=241-105*q;B=229-90*q;
+      }
+      p[i]=clamp(Math.round(R),0,255);p[i+1]=clamp(Math.round(G),0,255);p[i+2]=clamp(Math.round(B),0,255);p[i+3]=255;
+    }
+    if(y%18===17){progress(55+(index+y/h)/Math.max(1,total)*39,true);await new Promise(requestAnimationFrame)}
+  }
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(image,0,0);t.reliefCanvas=c;t.contourCanvas=null;t.contourInterval=null;
+}
+async function rebuildRelief(){if(!S.tiles.length)return;if(S._building){S._rebuildAgain=true;return}S._building=true;bottom('地形表現を生成中');progress(25,true);try{do{S._rebuildAgain=false;for(let i=0;i<S.tiles.length;i++)await buildRelief(S.tiles[i],i,S.tiles.length)}while(S._rebuildAgain);updateEmpty();queueRender();bottom('地形表現を更新しました')}catch(e){console.error(e);toast('地形描画エラー：'+e.message,6000)}finally{progress(0,false);S._building=false}}
+async function buildContours(t,interval){if(t.contourCanvas&&t.contourInterval===interval)return t.contourCanvas;const w=t.width,h=t.height,data=t.data,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';let min=t.min,max=t.max;const levels=[];for(let z=Math.ceil(min/interval)*interval;z<=max;z+=interval)levels.push(z);let processed=0;
+  for(const level of levels){g.beginPath();for(let y=0;y<h-1;y++){for(let x=0;x<w-1;x++){const a=data[y*w+x],b=data[y*w+x+1],c1=data[(y+1)*w+x+1],d=data[(y+1)*w+x];if(![a,b,c1,d].every(Number.isFinite))continue;const pts=[];const hit=(v1,v2,x1,y1,x2,y2)=>{if((v1<level&&v2>=level)||(v2<level&&v1>=level)){const q=(level-v1)/(v2-v1);pts.push([x1+(x2-x1)*q,y1+(y2-y1)*q])}};hit(a,b,x,y,x+1,y);hit(b,c1,x+1,y,x+1,y+1);hit(c1,d,x+1,y+1,x,y+1);hit(d,a,x,y+1,x,y);if(pts.length===2){g.moveTo(...pts[0]);g.lineTo(...pts[1])}else if(pts.length===4){g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.moveTo(...pts[2]);g.lineTo(...pts[3])}}}const major=Math.abs(level/100-Math.round(level/100))<1e-6;g.strokeStyle=major?'rgba(55,47,40,.68)':'rgba(55,47,40,.42)';g.lineWidth=major?1.25:.65;g.stroke();processed++;if(processed%2===0)await new Promise(requestAnimationFrame)}t.contourCanvas=c;t.contourInterval=interval;return c}
+async function ensureContours(){if(!$('contours').checked)return;if(S.contourPromise)return S.contourPromise;S.contourPromise=(async()=>{bottom('等高線を生成中');for(const t of S.tiles)await buildContours(t,Number($('contourInterval').value));queueRender();bottom('等高線を表示中')})().finally(()=>S.contourPromise=null);return S.contourPromise}
+function drawGrid(w,h){if(!$('coordGrid').checked||(!S.terrainPacks.length&&!S.baseMap))return;const lat=clamp(worldLat(S.view.cy),-85.0511,85.0511),mpp=EARTH*Math.cos(rad(lat))/Math.max(1,S.view.scale);let raw=mpp*110,base=Math.pow(10,Math.floor(Math.log10(Math.max(raw,.000001)))),steps=[1,2,5,10],step=steps.find(n=>n*base>=raw)*base;if(!Number.isFinite(step)||step<=0)return;let lonStep=step/(111319.49*Math.max(.1,Math.cos(rad(lat)))),latStep=step/111132.92;let left=Math.max(-180,worldLon(S.view.cx-w/2/S.view.scale)),right=Math.min(180,worldLon(S.view.cx+w/2/S.view.scale)),top=Math.min(85.0511,worldLat(S.view.cy-h/2/S.view.scale)),bottomLat=Math.max(-85.0511,worldLat(S.view.cy+h/2/S.view.scale));if(right<=left||top<=bottomLat)return;while((lonStep*111319.49*Math.max(.1,Math.cos(rad(lat)))/mpp)<75||(latStep*111132.92/mpp)<75||(right-left)/lonStep>28||(top-bottomLat)/latStep>28){lonStep*=2;latStep*=2}ctx.save();ctx.strokeStyle='rgba(55,54,49,.16)';ctx.fillStyle='rgba(40,43,46,.76)';ctx.lineWidth=.7;ctx.font='9px ui-monospace,monospace';for(let lon=Math.ceil(left/lonStep)*lonStep;lon<=right;lon+=lonStep){const x=screenX(worldX(lon));if(x<0||x>w)continue;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.fillText(lon.toFixed(3)+'°',x+3,13)}for(let la=Math.ceil(bottomLat/latStep)*latStep;la<=top;la+=latStep){const y=screenY(mercY(la));if(y<0||y>h)continue;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillText(la.toFixed(3)+'°',5,y-3)}ctx.restore()}
+function updateMapMetrics(){const lat=clamp(worldLat(S.view.cy),-85.0511,85.0511),mpp=EARTH*Math.cos(rad(lat))/Math.max(1,S.view.scale),denom=mpp/.000264583333;const scale=Number.isFinite(denom)&&denom>0?Math.max(1,Math.round(denom/100)*100):null;$('mapNorth').textContent='北 ↑';$('mapScale').textContent=scale?`縮尺 1:${scale.toLocaleString()}`:'縮尺 —'}
+
+function drawRoute(){if(!$('routeVisible').checked||!S.route.length)return;ctx.save();ctx.beginPath();S.route.forEach((p,i)=>{const x=screenX(worldX(p.lon)),y=screenY(mercY(p.lat));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle='rgba(35,29,18,.82)';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffd36f';ctx.lineWidth=2.6;ctx.stroke();const p=S.route[0],q=S.route[S.route.length-1];for(const [v,color] of [[p,'#fff0a8'],[q,'#f69a65']]){ctx.fillStyle=color;ctx.strokeStyle='#332a21';ctx.lineWidth=2;ctx.beginPath();ctx.arc(screenX(worldX(v.lon)),screenY(mercY(v.lat)),5,0,Math.PI*2);ctx.fill();ctx.stroke()}ctx.restore()}
+function drawGPS(){const f=S.gps.fix;if(!f)return;const track=S.gps.track;ctx.save();if(track.length>1){ctx.beginPath();track.forEach((p,i)=>{const x=screenX(worldX(p.lon)),y=screenY(mercY(p.lat));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle='rgba(19,65,77,.9)';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#5ed5e5';ctx.lineWidth=2.2;ctx.stroke()}const x=screenX(worldX(f.lon)),y=screenY(mercY(f.lat)),r=Math.max(0,f.accuracy||0)/(EARTH*Math.max(.05,Math.cos(rad(f.lat))))*S.view.scale;ctx.fillStyle='rgba(40,160,185,.13)';ctx.strokeStyle='rgba(43,145,168,.78)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(x,y,clamp(r,7,Math.max(8,Math.hypot(stageSize().w,stageSize().h))),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f8ffff';ctx.strokeStyle='#164a58';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,6.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#44bdcf';ctx.beginPath();ctx.arc(x,y,2.3,0,Math.PI*2);ctx.fill();ctx.restore()}
+
+// TERRAINLAB package reader: a ZIP container with sidecar.json, PNG tile pyramid and Float32 height tiles.
+async function parseTerrainZipIndex(blob){
+  // ZIP/ZIP64 directory is scanned in bounded chunks. Only terrain tile records are retained.
+  const tailStart=Math.max(0,blob.size-65557),tail=await blob.slice(tailStart).arrayBuffer(),tdv=new DataView(tail);let end=-1;
+  for(let p=tail.byteLength-22;p>=0;p--){if(tdv.getUint32(p,true)===0x06054b50){const comment=tdv.getUint16(p+20,true);if(p+22+comment<=tail.byteLength){end=p;break}}}
+  if(end<0)throw new Error('.terrainlab ZIPの終端が見つかりません');
+  const u16=(v,o)=>v.getUint16(o,true),u32=(v,o)=>v.getUint32(o,true),safe64=(v,o)=>{const n=v.getBigUint64(o,true);if(n>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('ZIP64の位置情報がJavaScriptの安全な整数範囲を超えています');return Number(n)};
+  let count=u16(tdv,end+10),dirSize=u32(tdv,end+12),dirOffset=u32(tdv,end+16);
+  if(count===0xffff||dirSize===0xffffffff||dirOffset===0xffffffff){
+    const loc=end-20;if(loc<0||u32(tdv,loc)!==0x07064b50)throw new Error('ZIP64 locatorが見つかりません');
+    const z64off=safe64(tdv,loc+8),z64=await blob.slice(z64off,z64off+56).arrayBuffer(),zv=new DataView(z64);
+    if(zv.byteLength<56||u32(zv,0)!==0x06064b50)throw new Error('ZIP64終端レコードが不正です');
+    if(u32(zv,16)!==0||u32(zv,20)!==0)throw new Error('分割ZIPには対応していません');
+    count=safe64(zv,32);dirSize=safe64(zv,40);dirOffset=safe64(zv,48);
+  }
+  if(!Number.isSafeInteger(count)||count<1||count>MAX_ZIP_INDEX_ENTRIES)throw new Error(`ZIP内のファイル数 ${Number(count).toLocaleString()}件はこの端末の安全な索引上限（${MAX_ZIP_INDEX_ENTRIES.toLocaleString()}件）を超えています。地域ごとに分割してください`);
+  if(!Number.isSafeInteger(dirSize)||!Number.isSafeInteger(dirOffset)||dirSize<0||dirOffset<0||dirOffset+dirSize>blob.size)throw new Error('ZIP中央ディレクトリの位置が不正です');
+  if(dirSize>512*1024*1024)throw new Error('ZIP索引が512MBを超えています。端末メモリ保護のため地域を分割してください');
+  const entries=new Map(),decoder=new TextDecoder('utf-8');let readPos=0,carry=new Uint8Array(0),seen=0;const chunkSize=8*1024*1024;
+  function parseChunk(input,final=false){let p=0;while(p+46<=input.length){const dv=new DataView(input.buffer,input.byteOffset+p,input.length-p);if(dv.getUint32(0,true)!==0x02014b50)throw new Error('ZIP中央ディレクトリが壊れています');const method=dv.getUint16(10,true),comp32=dv.getUint32(20,true),size32=dv.getUint32(24,true),nl=dv.getUint16(28,true),el=dv.getUint16(30,true),cl=dv.getUint16(32,true),off32=dv.getUint32(42,true),total=46+nl+el+cl;if(p+total>input.length)break;
+      const name=decoder.decode(input.subarray(p+46,p+46+nl)),extra=input.subarray(p+46+nl,p+46+nl+el);let compSize=comp32,size=size32,offset=off32;
+      if(comp32===0xffffffff||size32===0xffffffff||off32===0xffffffff){let q=0,found=false;while(q+4<=extra.length){const ev=new DataView(extra.buffer,extra.byteOffset+q,extra.length-q),id=ev.getUint16(0,true),len=ev.getUint16(2,true);if(q+4+len>extra.length)break;if(id===1){let r=q+4;if(size32===0xffffffff){if(r+8>q+4+len)throw new Error('ZIP64 uncompressed sizeが不完全です');size=safe64(ev,r);r+=8}if(comp32===0xffffffff){if(r+8>q+4+len)throw new Error('ZIP64 compressed sizeが不完全です');compSize=safe64(ev,r);r+=8}if(off32===0xffffffff){if(r+8>q+4+len)throw new Error('ZIP64 local offsetが不完全です');offset=safe64(ev,r);r+=8}found=true;break}q+=4+len}if(!found)throw new Error('ZIP64 extra fieldがありません')}
+      if(name==='sidecar.json'||/^tiles\/\d+\/\d+\/\d+\.png$/i.test(name)||/^height\/\d+\/\d+\/\d+\.f32$/i.test(name))entries.set(name,{method,compSize,size,offset});seen++;p+=total;
+    }if(final&&p!==input.length)throw new Error('ZIP中央ディレクトリ末尾が不完全です');return input.slice(p)}
+  while(readPos<dirSize){const endPos=Math.min(dirSize,readPos+chunkSize),chunk=new Uint8Array(await blob.slice(dirOffset+readPos,dirOffset+endPos).arrayBuffer()),combined=new Uint8Array(carry.length+chunk.length);combined.set(carry);combined.set(chunk,carry.length);carry=parseChunk(combined,endPos===dirSize);readPos=endPos;if((readPos/chunkSize|0)%4===0)await new Promise(requestAnimationFrame)}
+  if(seen!==count)throw new Error(`ZIP索引件数が一致しません（${seen}/${count}）`);
+  return entries;
+}
+async function readTerrainZipEntry(blob,rec){const head=await blob.slice(rec.offset,rec.offset+30).arrayBuffer(),dv=new DataView(head),nl=dv.getUint16(26,true),el=dv.getUint16(28,true),start=rec.offset+30+nl+el,compressed=await blob.slice(start,start+rec.compSize).arrayBuffer();if(rec.method===0)return new Uint8Array(compressed);if(rec.method===8&&typeof DecompressionStream!=='undefined'){for(const fmt of ['deflate-raw','deflate']){try{return new Uint8Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer())}catch{}}}throw new Error('未対応のZIP圧縮方式です（method '+rec.method+'）')}
+function clearTerrainPackageMemory(){for(const p of S.terrainPacks)for(const b of p.imageCache.values())b.close?.();S.terrainPacks=[];S.tiles=[];S.terrainImageCache.clear();S.terrainImagePending.clear()}
+async function loadTerrainPackageBlob(blob,name,persist=true,quiet=false){
+  if(!(blob instanceof Blob))throw new Error('地図パッケージデータがありません');
+  const entries=await parseTerrainZipIndex(blob),side=entries.get('sidecar.json');if(!side)throw new Error('sidecar.jsonがありません。このファイルはTerrainLabパッケージではありません');
+  const meta=JSON.parse(new TextDecoder().decode(await readTerrainZipEntry(blob,side)));
+  if(meta.format!=='TERRAINLAB'||meta.version!==1||meta.projection!=='EPSG:3857'||meta.tileScheme!=='XYZ'||meta.tileSize!==256)throw new Error('未対応のTerrainLab形式・バージョンです');
+  if(!Array.isArray(meta.bounds)||meta.bounds.length!==4||!meta.bounds.every(Number.isFinite))throw new Error('サイドカーの地理範囲が不正です');
+  const id=String(meta.packageId||name||`tl-${Date.now()}`),pngEntries=new Map(),heightEntries=new Map();let pngCount=0;
+  for(const [path,rec] of entries){if(/^tiles\/\d+\/\d+\/\d+\.png$/i.test(path)){pngEntries.set(path,rec);pngCount++}else if(/^height\/\d+\/\d+\/\d+\.f32$/i.test(path))heightEntries.set(path,rec)}
+  const pack={id,name:name||meta.name||id,manifest:meta,blob,entries:pngEntries,heightEntries,imageCache:new Map(),imagePending:new Set(),heightCache:new Map(),heightPending:new Map(),pngCount,heightCount:heightEntries.size,sessionOnly:false};
+  if(!pngCount)throw new Error('PNGタイルが含まれていません');if(!Number.isFinite(meta.minZoom)||!Number.isFinite(meta.maxZoom))throw new Error('ズーム情報が不正です');
+  const existing=S.terrainPacks.findIndex(p=>p.id===id);if(existing>=0){const old=S.terrainPacks[existing];for(const b of old.imageCache.values())b.close?.();S.tiles=S.tiles.filter(t=>!t.id.startsWith(`terrainlab-${id}-`));S.terrainPacks.splice(existing,1)}
+  S.terrainPacks.push(pack);
+  if(persist){
+    let allow=blob.size<=MAX_AUTO_CACHE_BYTES;
+    if(allow&&navigator.storage?.estimate){try{const e=await navigator.storage.estimate();if(Number.isFinite(e.quota)&&Number.isFinite(e.usage)&&e.quota-e.usage<blob.size*1.15)allow=false}catch{}}
+    if(allow){try{if(!S.db)S.db=await openDB();const tx=S.db.transaction('terrainPackages','readwrite');tx.objectStore('terrainPackages').put({id,name:pack.name,size:blob.size,manifest:meta,blob,storedAt:Date.now()});await txDone(tx);pack.persisted=true}catch(storageError){pack.sessionOnly=true;console.warn('Terrain package loaded without persistent cache',storageError);toast('地図は表示しますが端末保存はできません：'+storageError.message,6000)}}
+    else{pack.sessionOnly=true;toast(`大容量パッケージ（${(blob.size/1073741824).toFixed(2)}GB）は自動保存せず、必要なPNGだけを読み込みます。元ファイルを保管してください`,6500)}
+  }
+  if(!quiet){updateTileUI();updateCRSInfo();updateEmpty();fit();updateGPSUI();await updateCacheStatus();queueRender();toast(`${pack.name} · PNG ${pack.pngCount.toLocaleString()}枚 · 標高は必要時に読み込み`,5000)}return pack;
+}
+async function importTerrainPackage(file){if(!/\.terrainlab$/i.test(file.name))throw new Error('LABが読み込めるのは .terrainlab ファイルだけです');return loadTerrainPackageBlob(file,file.name,true,false)}
+function mobileMemoryMode(){return /Android/i.test(navigator.userAgent)||((navigator.deviceMemory||8)<=4&&navigator.maxTouchPoints>0)}
+function pruneTerrainImageCache(pack,z,worldLeft,worldTop,worldRight,worldBottom){for(const [key,img] of pack.imageCache){const m=key.split('/').map(Number);if(m[0]!==z){img.close?.();pack.imageCache.delete(key);continue}const n=2**z,tx0=m[1]/n,tx1=(m[1]+1)/n,ty0=m[2]/n,ty1=(m[2]+1)/n;if(tx1<worldLeft||tx0>worldRight||ty1<worldTop||ty0>worldBottom){img.close?.();pack.imageCache.delete(key)}}while(pack.imageCache.size>MAX_TILE_CACHE){const k=pack.imageCache.keys().next().value,b=pack.imageCache.get(k);b?.close?.();pack.imageCache.delete(k)}}
+function trimGlobalTerrainImageCache(){let total=0;for(const p of S.terrainPacks)total+=p.imageCache.size;while(total>MAX_TOTAL_TERRAIN_CACHE){let victimPack=null,victimKey=null;for(const p of S.terrainPacks){if(p.imageCache.size){victimPack=p;victimKey=p.imageCache.keys().next().value;break}}if(!victimPack)break;const bmp=victimPack.imageCache.get(victimKey);bmp?.close?.();victimPack.imageCache.delete(victimKey);total--}}
+function globalTerrainPending(){let n=0;for(const p of S.terrainPacks)n+=p.imagePending.size;return n}
+async function requestTerrainImage(pack,z,x,y){const key=`${z}/${x}/${y}`;if(pack.imageCache.has(key)||pack.imagePending.has(key)||pack.imagePending.size>=MAX_TILE_PENDING||globalTerrainPending()>=MAX_TOTAL_TERRAIN_PENDING)return;const rec=pack.entries.get(`tiles/${key}.png`);if(!rec)return;pack.imagePending.add(key);try{const raw=await readTerrainZipEntry(pack.blob,rec),bmp=await createImageBitmap(new Blob([raw],{type:'image/png'}));pack.imageCache.delete(key);pack.imageCache.set(key,bmp);while(pack.imageCache.size>MAX_TILE_CACHE){const oldest=pack.imageCache.keys().next().value,old=pack.imageCache.get(oldest);old?.close?.();pack.imageCache.delete(oldest)}trimGlobalTerrainImageCache()}catch(e){console.warn('terrain PNG tile read failed',key,e)}finally{pack.imagePending.delete(key);queueRender()}}
+function drawTerrainPackages(w,h){if(!S.terrainPacks.length)return;const opacity=Number($('demOpacity')?.value||100)/100,marginPx=PREFETCH_MARGIN_PX,scale=Math.max(1e-9,S.view.scale),left=S.view.cx+(-marginPx-w/2)/scale,right=S.view.cx+(w+marginPx-w/2)/scale,top=S.view.cy+(-marginPx-h/2)/scale,bottom=S.view.cy+(h+marginPx-h/2)/scale;ctx.save();ctx.globalAlpha=opacity;ctx.imageSmoothingEnabled=true;
+  for(const pack of S.terrainPacks){const m=pack.manifest;let z=clamp(Math.round(Math.log2(Math.max(1,S.view.scale)/256)),m.minZoom,m.maxZoom),n=2**z,x0,x1,y0,y1,count;const tileRange=()=>{n=2**z;x0=Math.max(0,Math.floor(left*n));x1=Math.min(n-1,Math.floor(right*n));y0=Math.max(0,Math.floor(top*n));y1=Math.min(n-1,Math.floor(bottom*n));count=(x1-x0+1)*(y1-y0+1)};tileRange();while(count>240&&z>m.minZoom){z--;tileRange()}pruneTerrainImageCache(pack,z,left,top,right,bottom);if(count<=0||count>240)continue;const visible=[],near=[];
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const sx=screenX(x/n),sy=screenY(y/n),size=scale/n;if(sx+size< -marginPx||sx>w+marginPx||sy+size< -marginPx||sy>h+marginPx)continue;const item={x,y,sx,sy,size};if(sx<w&&sx+size>0&&sy<h&&sy+size>0)visible.push(item);else near.push(item)}
+    // Request visible tiles first; nearby tiles are only prefetched, never painted outside the canvas.
+    for(const item of visible){const key=`${z}/${item.x}/${item.y}`,img=pack.imageCache.get(key);if(img){pack.imageCache.delete(key);pack.imageCache.set(key,img);ctx.drawImage(img,item.sx,item.sy,item.size,item.size)}else requestTerrainImage(pack,z,item.x,item.y)}
+    for(const item of near){if(pack.imagePending.size>=MAX_TILE_PENDING)break;if(!pack.imageCache.has(`${z}/${item.x}/${item.y}`))requestTerrainImage(pack,z,item.x,item.y)}
+  }ctx.restore()}
+
+async function removeTerrainPackage(id){const p=S.terrainPacks.find(q=>q.id===id);if(!p)return;if(!confirm(`${p.name} を表示と端末内キャッシュから削除しますか？`))return;try{if(!S.db)S.db=await openDB();const tx=S.db.transaction('terrainPackages','readwrite');tx.objectStore('terrainPackages').delete(id);await txDone(tx);for(const b of p.imageCache.values())b.close?.();p.heightCache?.clear();p.heightPending?.clear();S.terrainPacks=S.terrainPacks.filter(q=>q.id!==id);S.tiles=S.tiles.filter(t=>!t.id.startsWith(`terrainlab-${id}-`));updateTileUI();updateCRSInfo();updateEmpty();updateGPSUI();if(S.terrainPacks.length)fit();queueRender();await updateCacheStatus();toast('地図パッケージを削除しました')}catch(e){toast('削除に失敗：'+e.message)}}
+function addTerrainFiles(files){let added=0,ignored=0;for(const f of files){if(!/\.terrainlab$/i.test(f.name)){ignored++;continue}const k=(f.webkitRelativePath||f.name)+'|'+f.size+'|'+f.lastModified;if(!S.importQueue.has(k)){S.importQueue.set(k,f);added++}}updateTerrainQueue();if(added||ignored)toast(`${added}パッケージを追加${ignored?` · 対象外 ${ignored}件を除外`:''}`)}
+function updateTerrainQueue(){const files=[...S.importQueue.values()];$('terrainQueueInfo').textContent=`読み込み待ち：${files.length}パッケージ`;$('terrainImportQueue').disabled=!files.length||S.busy;$('terrainQueueClear').disabled=!files.length||S.busy;$('terrainQueueList').textContent=files.length?files.map(f=>(f.webkitRelativePath||f.name)+` · ${(f.size/1048576).toFixed(1)} MB`).join('\n'):'.terrainlab ファイルを追加してください。'}
+async function processTerrainQueue(){if(S.busy||!S.importQueue.size)return;S.busy=true;const files=[...S.importQueue.values()];updateTerrainQueue();progress(2,true);bottom('地図パッケージを読み込み中');let ok=0;const errors=[];try{for(let i=0;i<files.length;i++){try{await loadTerrainPackageBlob(files[i],files[i].name,true,true);ok++}catch(e){errors.push(`${files[i].name}: ${e.message}`)}progress((i+1)/files.length*90,true);await new Promise(requestAnimationFrame)}S.importQueue.clear();updateTerrainQueue();updateTileUI();updateCRSInfo();updateEmpty();fit();updateGPSUI();if(S.route.length)updateRouteProfile();queueRender();await updateCacheStatus();bottom('地図パッケージ読み込み完了');setStatus('LOCAL MODE · TERRAIN READY',true);toast(`${ok}パッケージを読み込みました${errors.length?` · エラー ${errors.length}件`:''}`,5000);if(errors.length)console.warn('Terrain package errors',errors)}finally{S.busy=false;updateTerrainQueue();progress(0,false)}}
+function render(){const {w,h}=stageSize(),d=S.dpr;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#e7e4da';ctx.fillRect(0,0,w,h);drawTerrainPackages(w,h);drawGrid(w,h);drawRoute();drawGPS();drawLandformReadout();updateMapMetrics();updateEmpty()}
+function updateGPSUI(loadHeight=true){const f=S.gps.fix;if(!f){$('gpsReadout').innerHTML='緯度 —<br>経度 —<br>測位精度 —';$('gpsElevation').textContent='GNSS高度 —\nDEM標高 —';$('gpsTime').textContent='最終測位 —';$('gpsTop').textContent='GPS —';return}const dem=sampleElevation(f.lat,f.lon);$('gpsReadout').innerHTML=`緯度 <strong>${f.lat.toFixed(6)}°</strong><br>経度 <strong>${f.lon.toFixed(6)}°</strong><br>測位精度 <strong>±${Math.round(f.accuracy)} m</strong>`;const alt=f.alt==null?'取得不可':`${f.alt.toFixed(1)} m（楕円体高）`,dz=dem==null?'読み込み待ち／範囲外':`${dem.toFixed(1)} m（DEM標高）`;$('gpsElevation').textContent=`GNSS高度 ${alt}\nDEM標高 ${dz}`;$('gpsTime').textContent=`最終測位 ${new Date(f.time).toLocaleTimeString('ja-JP')} · ${f.speed==null?'速度 —':`速度 ${(f.speed*3.6).toFixed(1)} km/h`}`;$('gpsTop').textContent=`GPS ±${Math.round(f.accuracy)}m`;const quality=f.accuracy<=10?'高精度':f.accuracy<=30?'測位中':'精度低';$('gpsStateText').textContent=`${quality} · 誤差推定 ±${Math.round(f.accuracy)}m`;$('gpsIndicator').classList.add('active');if(loadHeight&&dem===null){const stamp=`${f.lat.toFixed(5)}|${f.lon.toFixed(5)}`;if(S.gps.heightRequestKey!==stamp){S.gps.heightRequestKey=stamp;ensureTerrainHeightAt(f.lat,f.lon).then(t=>{if(t&&S.gps.fix===f){S.gps.heightRequestKey=null;updateGPSUI(false);if($('landformLabels').checked){const tf=terrainClassAt(f.lat,f.lon);$('landformReadout').textContent=`現在地：${tf.label}${tf.tpi===null?'':` · TPI ${tf.tpi.toFixed(1)}m`}${tf.slope===null?'':` · 傾斜 ${tf.slope.toFixed(1)}°`}${tf.aspectLabel?` · 方位 ${tf.aspectLabel}`:''}`}updateRouteNavigation()}})}}}
+function centerOnGPS(){const f=S.gps.fix;if(!f)return;S.view.cx=worldX(f.lon);S.view.cy=mercY(f.lat);if(!S.gps.centered){if(!S.tiles.length){const {w}=stageSize();S.view.scale=w*EARTH*Math.cos(rad(f.lat))/3200}S.gps.centered=true}queueRender()}
+function recordGPSHistory(f){const h=S.gps.history,now=f.time;h.push({time:now,accuracy:f.accuracy});while(h.length&&now-h[0].time>10*60*1000)h.shift();S.gps.lastFixAt=now;renderGPSHistory();refreshGPSReliability()}
+function renderGPSHistory(){const c=$('gpsHistory');if(!c)return;const g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='#191d21';g.fillRect(0,0,w,h);g.strokeStyle='#343c44';g.lineWidth=1;for(let y=1;y<=3;y++){g.beginPath();g.moveTo(0,y*h/4);g.lineTo(w,y*h/4);g.stroke()}const a=S.gps.history;if(a.length<2){g.fillStyle='#8c969f';g.font='12px sans-serif';g.fillText('測位精度の履歴は測位開始後に表示されます',12,48);return}const now=a[a.length-1].time,span=10*60*1000;g.beginPath();a.forEach((v,i)=>{const x=(v.time-(now-span))/span*w,y=h-8-clamp(v.accuracy,0,100)/100*(h-16);if(!i)g.moveTo(x,y);else g.lineTo(x,y)});g.strokeStyle='#67c8d5';g.lineWidth=2;g.stroke();g.fillStyle='#aab3bb';g.font='10px ui-monospace,monospace';g.fillText('±m',8,12);g.fillText('100',w-33,h-8)}
+function refreshGPSReliability(){const e=$('gpsReliability'),f=S.gps.fix;if(!f){e.textContent='測位品質：待機中';return}const age=Math.max(0,(Date.now()-f.time)/1000),a=f.accuracy;let label=a<=10?'良好':a<=30?'実用範囲':a<=50?'低精度':'非常に低精度';if(age>15)label='更新停止';e.textContent=`測位品質：${label}\n推定誤差 ±${Math.round(a)} m · 最終更新 ${Math.round(age)} 秒前\n${a>50?'注意：位置を地形上の一点として判断しないでください':age>15?'注意：位置情報が古くなっています':'測位継続中'}`;e.style.borderColor=age>15||a>50?'#965a54':a>30?'#85724c':'#3d6258';}
+function onGPSPosition(pos){const c=pos.coords,f={lat:c.latitude,lon:c.longitude,accuracy:Number.isFinite(c.accuracy)?c.accuracy:9999,alt:Number.isFinite(c.altitude)?c.altitude:null,altAccuracy:Number.isFinite(c.altitudeAccuracy)?c.altitudeAccuracy:null,speed:Number.isFinite(c.speed)?c.speed:null,heading:Number.isFinite(c.heading)?c.heading:null,time:pos.timestamp||Date.now()};S.gps.fix=f;if(S.gps.heading===null&&f.heading!==null)S.gps.heading=f.heading;$('gpsStart').disabled=true;$('gpsStop').disabled=false;$('gpsStateText').textContent='測位中…';updateGPSUI();if($('landformLabels').checked){const tf=terrainClassAt(f.lat,f.lon);$('landformReadout').textContent=`現在地：${tf.label}${tf.tpi===null?'':` · TPI ${tf.tpi.toFixed(1)}m`}${tf.slope===null?'':` · 傾斜 ${tf.slope.toFixed(1)}°`}${tf.aspectLabel?` · 方位 ${tf.aspectLabel}`:''}`}if(S.gps.follow)centerOnGPS();recordGPSHistory(f);updateRouteNavigation();if(S.gps.recording){const last=S.gps.track[S.gps.track.length-1];if(f.accuracy<=35&&(!last||haversine(last,f)>3||f.time-last.time>12000)){S.gps.track.push(f);$('trackExport').disabled=S.gps.track.length<2}}queueRender()}
+function haversine(a,b){const p1=rad(a.lat),p2=rad(b.lat),dp=p2-p1,dl=rad(b.lon-a.lon),q=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 6371008.8*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))}
+function onGPSError(err){const msg=err.code===1?'位置情報の許可がありません':err.code===2?'位置情報を取得できません':err.code===3?'測位がタイムアウトしました':'GPSエラー';$('gpsStateText').textContent=msg;toast(msg+'。端末の位置情報設定を確認してください',5000);if(err.code===1||err.code===2)stopGPS()}
+function startGPS(){if(!navigator.geolocation){toast('このブラウザは位置情報APIに対応していません',5000);return}if(!window.isSecureContext){toast('GPSにはHTTPSまたはlocalhostでの起動が必要です',6000);return}if(S.gps.watch!==null)return;$('gpsStateText').textContent='測位開始・位置情報を待っています…';setStatus('GNSS ACQUIRING');S.gps.watch=navigator.geolocation.watchPosition(onGPSPosition,onGPSError,{enableHighAccuracy:true,maximumAge:1000,timeout:20000});$('gpsStart').disabled=true;$('gpsStop').disabled=false}
+function stopGPS(){if(S.gps.watch!==null)navigator.geolocation.clearWatch(S.gps.watch);S.gps.watch=null;$('gpsIndicator').classList.remove('active');$('gpsStart').disabled=false;$('gpsStop').disabled=true;$('gpsStateText').textContent=S.gps.fix?'GPS停止・最終位置を保持':'GPS停止中';setStatus('LOCAL ONLY · NO NETWORK');}
+async function enableCompass(){try{if(typeof DeviceOrientationEvent==='undefined'){toast('この端末は方位センサーに対応していません');return}if(typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('方位センサーの許可がありません');return}}const handler=e=>{let h=null;if(Number.isFinite(e.webkitCompassHeading))h=e.webkitCompassHeading;else if(e.absolute&&Number.isFinite(e.alpha))h=(360-e.alpha+360)%360;if(h!==null){S.gps.heading=h;$('headingValue').textContent=`方位 ${Math.round(h)}°`;queueRender()}};window.addEventListener('deviceorientationabsolute',handler,true);window.addEventListener('deviceorientation',handler,true);S.gps.orientationOn=true;toast('方位センサーを有効にしました')}catch(e){toast('方位センサーを利用できません：'+e.message,5000)}}
+function startTrack(){if(!S.gps.fix){toast('先にGPS測位を開始してください');return}S.gps.recording=!S.gps.recording;$('trackToggle').textContent=S.gps.recording?'軌跡記録停止':'軌跡記録開始';$('trackToggle').classList.toggle('primary',S.gps.recording);if(S.gps.recording&&!S.gps.track.length)S.gps.track.push(S.gps.fix);}
+function exportTrack(){if(S.gps.track.length<2)return;const pts=S.gps.track.map(p=>`<trkpt lat="${p.lat.toFixed(8)}" lon="${p.lon.toFixed(8)}"><time>${new Date(p.time).toISOString()}</time></trkpt>`).join('');const gpx=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Terrain Lab" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Terrain Lab GNSS Track</name><trkseg>${pts}</trkseg></trk></gpx>`;downloadBlob(new Blob([gpx],{type:'application/gpx+xml'}),`terrain-lab-track-${new Date().toISOString().slice(0,10)}.gpx`)}
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function loadGPX(file){const r=new FileReader();r.onload=()=>{try{const d=new DOMParser().parseFromString(String(r.result),'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('GPXを解析できません');const nodes=[...d.getElementsByTagName('*')].filter(n=>n.localName==='trkpt'||n.localName==='rtept');const route=nodes.map(n=>{const et=textLocal(n,'ele');return {lat:Number(n.getAttribute('lat')),lon:Number(n.getAttribute('lon')),ele:et.trim()===''?null:Number(et)}}).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180);if(route.length<2)throw new Error('有効なルート点が2点未満です');S.route=route;updateRouteProfile();$('routeInfo').textContent=`${file.name} · ${route.length.toLocaleString()} points`;$('routeFit').disabled=false;$('routeClear').disabled=false;$('routeVisible').checked=true;fitRoute();queueRender();toast('GPXルートを読み込みました')}catch(e){toast(e.message,5000)}};r.readAsText(file)}
+function nearestOnSegmentMeters(p,a,b){const lat0=rad(p.lat),mx=111320*Math.cos(lat0),my=110574,ax=(a.lon-p.lon)*mx,ay=(a.lat-p.lat)*my,bx=(b.lon-p.lon)*mx,by=(b.lat-p.lat)*my,dx=bx-ax,dy=by-ay,t=clamp(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1),0,1),qx=ax+t*dx,qy=ay+t*dy;return {distance:Math.hypot(qx,qy),t}}
+function updateRouteNavigation(){if(!S.route.length||!S.gps.fix){S.routeNav={remaining:0,deviation:null,offRoute:false};$('routeRemaining').textContent=$('routeETA').textContent=$('routeDeviation').textContent='—';$('routeDeviation').style.color='#e4e7ea';return}const f=S.gps.fix;let best={distance:Infinity,index:0,t:0};for(let i=0;i<S.route.length-1;i++){const q=nearestOnSegmentMeters(f,S.route[i],S.route[i+1]);if(q.distance<best.distance)best={...q,index:i}}const segStart=S.route[best.index],segEnd=S.route[best.index+1],projected={lat:segStart.lat+(segEnd.lat-segStart.lat)*best.t,lon:segStart.lon+(segEnd.lon-segStart.lon)*best.t};let remaining=haversine(projected,segEnd);for(let i=best.index+1;i<S.route.length-1;i++)remaining+=haversine(S.route[i],S.route[i+1]);let ascent=0,prevZ=null;const profA=S.routeProfile[best.index]?.z,profB=S.routeProfile[best.index+1]?.z;prevZ=Number.isFinite(profA)&&Number.isFinite(profB)?profA+(profB-profA)*best.t:(Number.isFinite(profB)?profB:null);for(let i=best.index+1;i<S.routeProfile.length;i++){const z=S.routeProfile[i].z;if(Number.isFinite(z)&&Number.isFinite(prevZ))ascent+=Math.max(0,z-prevZ);prevZ=Number.isFinite(z)?z:null}const elevationComplete=S.routeProfile.length>1&&S.routeProfile.every(p=>Number.isFinite(p.z)),hours=remaining/1000/3.0+(elevationComplete?ascent/600:0),age=(Date.now()-f.time)/1000,canJudge=f.accuracy<=35&&age<=15,threshold=Math.max(60,f.accuracy*1.5),offRoute=canJudge&&best.distance>threshold;S.routeNav={remaining,deviation:best.distance,offRoute,judgement:canJudge?'有効':'保留',ascent,elevationComplete};$('routeRemaining').textContent=remaining>=1000?(remaining/1000).toFixed(2)+' km':Math.round(remaining)+' m';$('routeETA').textContent=(elevationComplete?'':'距離基準 ') +(hours>=1?`${Math.floor(hours)}h${Math.round((hours%1)*60)}m`:`${Math.round(hours*60)}分`);$('routeDeviation').textContent=canJudge?(offRoute?'逸脱 '+(best.distance>=1000?(best.distance/1000).toFixed(2)+' km':Math.round(best.distance)+' m'):(best.distance>=1000?(best.distance/1000).toFixed(2)+' km':Math.round(best.distance)+' m')):'判定保留';$('routeDeviation').style.color=!canJudge?'#d9b06c':offRoute?'#e58b7e':'#8fc5a4';}
+
+async function updateRouteProfile(){const route=S.route;let dist=0,up=0,down=0,lastZ=null;const profile=[];for(let i=0;i<route.length;i++){if(i)dist+=haversine(route[i-1],route[i]);let z=Number.isFinite(route[i].ele)?route[i].ele:sampleElevation(route[i].lat,route[i].lon);if(z===null&&!Number.isFinite(route[i].ele)&&S.terrainPacks.length){await ensureTerrainHeightAt(route[i].lat,route[i].lon);z=sampleElevation(route[i].lat,route[i].lon)}if(z!==null&&Number.isFinite(z)){if(lastZ!==null){const dz=z-lastZ;if(dz>2)up+=dz;else if(dz< -2)down-=dz}lastZ=z}else lastZ=null;profile.push({dist,z});if(i%24===23)await new Promise(requestAnimationFrame)}if(route!==S.route)return;S.routeProfile=profile;$('routeDistance').textContent=dist>=1000?(dist/1000).toFixed(2)+' km':Math.round(dist)+' m';$('routeAscent').textContent=Math.round(up)+' m';$('routeDescent').textContent=Math.round(down)+' m';renderProfile();updateRouteNavigation()}
+function renderProfile(){const c=$('profile'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='#191d21';g.fillRect(0,0,w,h);if(!S.routeProfile.length)return;const vals=S.routeProfile.filter(p=>Number.isFinite(p.z));if(vals.length<2){g.fillStyle='#8d969e';g.font='12px sans-serif';g.fillText('標高データなし（対応するDEMを読み込むと表示されます）',14,45);return}const min=vals.reduce((v,p)=>Math.min(v,p.z),Infinity),max=vals.reduce((v,p)=>Math.max(v,p.z),-Infinity),span=Math.max(5,max-min),dist=Math.max(1,S.routeProfile.at(-1).dist);g.strokeStyle='#414951';g.lineWidth=1;g.beginPath();g.moveTo(14,12);g.lineTo(14,h-20);g.lineTo(w-8,h-20);g.stroke();g.beginPath();let pen=false;for(let i=0;i<S.routeProfile.length;i++){const p=S.routeProfile[i];if(!Number.isFinite(p.z)){pen=false;continue}const x=14+p.dist/dist*(w-24),y=h-20-(p.z-min)/span*(h-38);if(!pen)g.moveTo(x,y);else g.lineTo(x,y);pen=true}g.strokeStyle='#e59a82';g.lineWidth=2;g.stroke();g.fillStyle='#c2c9cf';g.font='11px ui-monospace,monospace';g.fillText(`${Math.round(min)} m`,18,h-25);g.fillText(`${Math.round(max)} m`,18,15);g.fillText(dist>=1000?(dist/1000).toFixed(1)+' km':Math.round(dist)+' m',w-65,h-4)}
+function fitRoute(){if(!S.route.length)return;let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of S.route){minX=Math.min(minX,worldX(p.lon));maxX=Math.max(maxX,worldX(p.lon));minY=Math.min(minY,mercY(p.lat));maxY=Math.max(maxY,mercY(p.lat))}const dx=Math.max(1e-8,maxX-minX),dy=Math.max(1e-8,maxY-minY),padX=dx*.08,padY=dy*.08;minX-=padX;maxX+=padX;minY-=padY;maxY+=padY;const {w,h}=stageSize();S.view.cx=(minX+maxX)/2;S.view.cy=(minY+maxY)/2;S.view.scale=Math.min((w-60)/Math.max(1e-9,maxX-minX),(h-60)/Math.max(1e-9,maxY-minY));queueRender();scheduleReliefScale()}
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB非対応'));return}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrainPackages'))req.result.createObjectStore('terrainPackages',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('DB open failed'))})}
+function txDone(tx){return new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error||new Error('保存に失敗'));tx.onabort=()=>rej(tx.error||new Error('保存が中断'))})}
+async function saveTiles(tiles){if(!S.db)S.db=await openDB();const tx=S.db.transaction('demTiles','readwrite'),store=tx.objectStore('demTiles');for(const t of tiles)store.put({id:t.id,name:t.name,mesh:t.mesh,width:t.width,height:t.height,west:t.west,east:t.east,south:t.south,north:t.north,data:t.data,valid:t.valid,min:t.min,max:t.max,type:t.type,crs:t.crs,crsRaw:t.crsRaw,date:t.date,storedAt:Date.now()});await txDone(tx)}
+function exportDemBackup(){if(!S.tiles.length){toast('バックアップするDEMがありません');return}try{const meta={format:'TerrainLabDEM',version:1,tiles:S.tiles.map(t=>({name:t.name,mesh:t.mesh,width:t.width,height:t.height,west:t.west,east:t.east,south:t.south,north:t.north,valid:t.valid,min:t.min,max:t.max,type:t.type,crs:t.crs,crsRaw:t.crsRaw,date:t.date}))};const encoded=new TextEncoder().encode(JSON.stringify(meta)),head=new Uint8Array(8);head.set([84,76,68,51]);new DataView(head.buffer).setUint32(4,encoded.length,true);const parts=[head,encoded];for(const t of S.tiles)parts.push(new Uint8Array(t.data.buffer,t.data.byteOffset,t.data.byteLength));downloadBlob(new Blob(parts,{type:'application/octet-stream'}),`terrain-lab-dem-${new Date().toISOString().slice(0,10)}.tldem`);toast('DEMバックアップを出力しました')}catch(e){toast('バックアップ出力に失敗：'+e.message,5000)}}
+async function importDemBackup(file){const buf=await file.arrayBuffer();if(buf.byteLength<8)throw new Error('バックアップファイルが短すぎます');const bytes=new Uint8Array(buf);if(bytes[0]!==84||bytes[1]!==76||bytes[2]!==68||bytes[3]!==51)throw new Error('Terrain Labのバックアップではありません');const metaLen=new DataView(buf).getUint32(4,true),metaStart=8,metaEnd=metaStart+metaLen;if(metaLen<2||metaEnd>buf.byteLength)throw new Error('バックアップのヘッダーが壊れています');const meta=JSON.parse(new TextDecoder().decode(bytes.subarray(metaStart,metaEnd)));if(meta.format!=='TerrainLabDEM'||meta.version!==1||!Array.isArray(meta.tiles))throw new Error('未対応のバックアップ形式です');let offset=metaEnd;const additions=[];for(const m of meta.tiles){const count=Number(m.width)*Number(m.height),byteLength=count*4;if(!Number.isInteger(count)||count<4||byteLength>buf.byteLength-offset)throw new Error('DEMデータの長さが不正です');const data=new Float32Array(buf.slice(offset,offset+byteLength));offset+=byteLength;let valid=0;for(const v of data)if(Number.isFinite(v))valid++;if(valid<10)throw new Error('有効な標高点が少なすぎます');additions.push({...m,id:makeId(m.mesh,m.type,m.crs,m.date),data,reliefCanvas:null,contourCanvas:null,contourInterval:null})}if(offset!==buf.byteLength)throw new Error('バックアップ末尾に予期しないデータがあります');for(const t of additions){const i=S.tiles.findIndex(q=>tileKey(q)===tileKey(t));if(i>=0)S.tiles.splice(i,1);S.tiles.push(t)}updateTileUI();updateCRSInfo();updateEmpty();fit();S.reliefScaleKey=reliefScaleSignature();bottom('バックアップDEMを描画中');await rebuildRelief();try{await saveTiles(additions)}catch(e){toast('表示は復元しましたが端末保存に失敗：'+e.message,6000)}await updateCacheStatus();toast(`${additions.length}メッシュをバックアップから復元しました`)}
+function getCachedPackageKeys(){return new Promise((res,rej)=>{const q=S.db.transaction('terrainPackages','readonly').objectStore('terrainPackages').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
+function getCachedPackage(id){return new Promise((res,rej)=>{const q=S.db.transaction('terrainPackages','readonly').objectStore('terrainPackages').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function updateCacheStatus(){try{if(!S.db){$('cacheStatus').textContent='端末内保存を利用できません';return}const ids=await getCachedPackageKeys();let bytes=0;for(const id of ids){const r=await getCachedPackage(id);bytes+=Number(r?.size||r?.blob?.size||0)}$('cacheStatus').textContent=`保存済み ${ids.length}件 · ${(bytes/1048576).toFixed(1)} MB\n大容量パッケージは自動保存しません`;if(navigator.storage?.estimate){const e=await navigator.storage.estimate();if(e.usage!=null)$('cacheStatus').textContent+=`\n端末使用量 ${(e.usage/1073741824).toFixed(2)} GB${Number.isFinite(e.quota)?` / 推定上限 ${(e.quota/1073741824).toFixed(2)} GB`:''}`}}catch(e){$('cacheStatus').textContent='保存領域を確認できません：'+e.message}}
+async function restoreCache(){try{S.db=await openDB();S.cacheReady=true;const ids=await getCachedPackageKeys();for(const id of ids){try{const r=await getCachedPackage(id);if(r?.blob)await loadTerrainPackageBlob(r.blob,r.name,false,true)}catch(e){console.warn('地図パッケージ復元失敗',id,e)}}if(S.terrainPacks.length){updateTileUI();updateCRSInfo();updateEmpty();fit();queueRender();setStatus('LOCAL MODE · TERRAIN RESTORED',true);toast(`${S.terrainPacks.length}パッケージを復元しました`);bottom('保存済み地図を復元しました')}else setStatus('LOCAL ONLY · NO NETWORK');await updateCacheStatus()}catch(e){console.warn('Terrain package cache restore failed',e);$('cacheStatus').textContent='端末内保存を利用できません：'+e.message;setStatus('LOCAL ONLY · TEMPORARY')}}
+async function clearCache(){if(!confirm('保存済みの .terrainlab パッケージをすべて削除し、表示も解除します。よろしいですか？'))return;try{if(!S.db)S.db=await openDB();const tx=S.db.transaction('terrainPackages','readwrite');tx.objectStore('terrainPackages').clear();await txDone(tx);clearTerrainPackageMemory();updateTileUI();updateCRSInfo();updateEmpty();updateGPSUI();$('cursorCoord').textContent='LAT — / LON — / Z —';queueRender();await updateCacheStatus();toast('地形パッケージのキャッシュを削除しました')}catch(e){toast('キャッシュ削除失敗：'+e.message,5000)}}
+function terrainRingMean(lat,lon,radius,count){let sum=0,n=0;const c=Math.cos(rad(lat));for(let i=0;i<count;i++){const a=2*Math.PI*i/count,la=lat+Math.sin(a)*radius/111132.92,lo=lon+Math.cos(a)*radius/(111320*Math.max(.05,c)),z=sampleElevation(la,lo);if(z!==null){sum+=z;n++}}return n?sum/n:null}
+function terrainClassAt(lat,lon){const z=sampleElevation(lat,lon);if(z===null)return {z:null,label:'DEM範囲外',tpi:null,slope:null,aspect:null};const small=terrainRingMean(lat,lon,12,12),large=terrainRingMean(lat,lon,55,20),tpiSmall=small===null?null:z-small,tpiLarge=large===null?null:z-large;const d=6,latM=d/111132.92,lonM=d/(111320*Math.max(.05,Math.cos(rad(lat)))),e=sampleElevation(lat,lon+lonM),w=sampleElevation(lat,lon-lonM),n=sampleElevation(lat+latM,lon),s=sampleElevation(lat-latM,lon);let slope=null,aspect=null;if([e,w,n,s].every(v=>v!==null)){const gx=(e-w)/(2*d),gy=(n-s)/(2*d);slope=Math.atan(Math.hypot(gx,gy))*180/Math.PI;aspect=(Math.atan2(-gx,-gy)*180/Math.PI+360)%360}
+ let label='中間斜面';if(tpiLarge!==null){if(tpiLarge>3&&tpiSmall!==null&&tpiSmall>1.5)label='尾根・山頂状';else if(tpiLarge>2)label='上部斜面／尾根側';else if(tpiLarge< -3&&tpiSmall!==null&&tpiSmall< -1.5)label='谷底・凹地状';else if(tpiLarge< -2)label='下部斜面／谷側';else if(Math.abs(tpiLarge)<1.5&&(slope===null||slope<5))label='平坦地・緩斜面'}
+ const dirs=['北','北東','東','南東','南','南西','西','北西'];return {z,label,tpi:tpiLarge,tpiSmall,slope,aspect,aspectLabel:aspect===null?null:dirs[Math.round(aspect/45)%8]}}
+
+function drawLandformReadout(){if(!$('landformLabels')?.checked)return;/* Cursor-specific readout is updated by updateCursor; GPS location is the fallback. */}
+function updateCursor(e){const r=canvas.getBoundingClientRect(),x=S.view.cx+(e.clientX-r.left-r.width/2)/S.view.scale,y=S.view.cy+(e.clientY-r.top-r.height/2)/S.view.scale,lon=worldLon(x),lat=worldLat(y),z=sampleElevation(lat,lon);$('cursorCoord').textContent=`${lat.toFixed(5)}° / ${lon.toFixed(5)}° / ${z===null?'—':z.toFixed(1)+'m'}`;if($('landformLabels').checked){const tf=terrainClassAt(lat,lon);$('landformReadout').textContent=`地形：${tf.label}${tf.tpi===null?'':` · TPI ${tf.tpi.toFixed(1)}m`}${tf.slope===null?'':` · 傾斜 ${tf.slope.toFixed(1)}°`}${tf.aspectLabel?` · 方位 ${tf.aspectLabel}`:''}`;}}
+const activePointers=new Map();let gesture=null;
+function pointerCenter(points){return {x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2}}
+function beginGesture(){const pts=[...activePointers.values()];if(pts.length===1){gesture={type:'pan',id:[...activePointers.keys()][0],x:pts[0].x,y:pts[0].y,cx:S.view.cx,cy:S.view.cy}}else if(pts.length>=2){const mid=pointerCenter(pts),r=stageSize(),distance=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));gesture={type:'pinch',distance,scale:S.view.scale,midX:mid.x,midY:mid.y,anchorX:S.view.cx+(mid.x-r.w/2)/S.view.scale,anchorY:S.view.cy+(mid.y-r.h/2)/S.view.scale}}else gesture=null}
+canvas.addEventListener('pointerdown',e=>{activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch{}canvas.classList.add('dragging');beginGesture()});
+canvas.addEventListener('pointermove',e=>{if(activePointers.has(e.pointerId)){activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...activePointers.values()];if(pts.length===1&&gesture?.type==='pan'){S.view.cx=gesture.cx-(e.clientX-gesture.x)/S.view.scale;S.view.cy=gesture.cy-(e.clientY-gesture.y)/S.view.scale;queueRender()}else if(pts.length>=2&&gesture?.type==='pinch'){const mid=pointerCenter(pts),r=stageSize(),distance=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));S.view.scale=clamp(gesture.scale*distance/gesture.distance,1e-5,1e9);S.view.cx=gesture.anchorX-(mid.x-r.w/2)/S.view.scale;S.view.cy=gesture.anchorY-(mid.y-r.h/2)/S.view.scale;queueRender();scheduleReliefScale()}}updateCursor(e)});
+function endPointer(e){activePointers.delete(e.pointerId);if(activePointers.size)beginGesture();else{gesture=null;canvas.classList.remove('dragging')}}
+canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(e.deltaY<0?1.16:1/1.16,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+function openControlSheet(target='secPackage',activeAction='menu'){const panel=$('controlSheet');panel.classList.add('open');$('sheetBackdrop').classList.add('open');$('sheetBackdrop').setAttribute('aria-hidden','false');document.querySelectorAll('.mobile-dock button').forEach(b=>b.classList.toggle('dock-active',b.dataset.mobileAction===activeAction));if(target&&target!=='top'){setTimeout(()=>$(target)?.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
+function closeControlSheet(){ $('controlSheet').classList.remove('open');$('sheetBackdrop').classList.remove('open');$('sheetBackdrop').setAttribute('aria-hidden','true');document.querySelectorAll('.mobile-dock button').forEach(b=>b.classList.toggle('dock-active',b.dataset.mobileAction==='map')) }
+function openHelp(){ $('helpModal').classList.add('open');$('helpModal').setAttribute('aria-hidden','false');$('helpClose').focus() }
+function closeHelp(){ $('helpModal').classList.remove('open');$('helpModal').setAttribute('aria-hidden','true');$('helpOpen').focus() }
+$('helpOpen').addEventListener('click',openHelp);$('helpClose').addEventListener('click',closeHelp);$('helpModal').querySelectorAll('[data-help-close]').forEach(e=>e.addEventListener('click',closeHelp));
+$('panelOpen').addEventListener('click',()=>openControlSheet('secPackage','menu'));$('panelClose').addEventListener('click',closeControlSheet);$('sheetBackdrop').addEventListener('click',closeControlSheet);
+document.querySelectorAll('.mobile-dock [data-mobile-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.mobileAction;if(a==='map'){closeControlSheet();return}if(a==='gps'){closeControlSheet();if(S.gps.fix)centerOnGPS();else startGPS();return}const target=a==='display'?'secDisplay':a==='route'?'secRoute':'secPackage';openControlSheet(target,a)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('helpModal').classList.contains('open'))closeHelp();else if($('controlSheet').classList.contains('open'))closeControlSheet()}});
+$('terrainFilePick').onclick=()=>$('terrainFiles').click();$('terrainFiles').addEventListener('change',e=>{addTerrainFiles([...e.target.files||[]]);e.target.value=''});
+$('terrainFolderPick').onclick=()=>$('terrainFolderFiles').click();$('terrainFolderFiles').addEventListener('change',e=>{addTerrainFiles([...e.target.files||[]]);e.target.value=''});
+$('terrainImportQueue').onclick=processTerrainQueue;$('terrainQueueClear').onclick=()=>{S.importQueue.clear();updateTerrainQueue();toast('読み込み待ちを空にしました')};
+$('demOpacity').addEventListener('input',()=>{$('demOpacityOut').textContent=$('demOpacity').value+'%';queueRender()});
+$('landformLabels').addEventListener('change',()=>{const show=$('landformLabels').checked;$('landformReadout').classList.toggle('hidden',!show);if(show){if(S.gps.fix){const tf=terrainClassAt(S.gps.fix.lat,S.gps.fix.lon);$('landformReadout').textContent=`現在地：${tf.label}${tf.tpi===null?'':` · TPI ${tf.tpi.toFixed(1)}m`}${tf.slope===null?'':` · 傾斜 ${tf.slope.toFixed(1)}°`}${tf.aspectLabel?` · 方位 ${tf.aspectLabel}`:''}`}else $('landformReadout').textContent='地図上の位置にカーソルを合わせてください'}queueRender()});
+$('contours').disabled=true;$('contourInterval').disabled=true;$('contours').checked=false;$('coordGrid').addEventListener('change',queueRender);$('routeVisible').addEventListener('change',queueRender);
+$('zoomIn').onclick=()=>zoomAt(1.3);$('zoomOut').onclick=()=>zoomAt(1/1.3);$('fit').onclick=fit;$('gpsQuick').onclick=()=>S.gps.watch===null?startGPS():stopGPS();$('gpsStart').onclick=startGPS;$('gpsStop').onclick=stopGPS;$('gpsFollow').addEventListener('change',e=>{S.gps.follow=e.target.checked;if(S.gps.follow&&S.gps.fix)centerOnGPS()});$('compassEnable').onclick=enableCompass;$('trackToggle').onclick=startTrack;$('trackExport').onclick=exportTrack;
+$('gpxFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)loadGPX(f);e.target.value=''});$('routeFit').onclick=fitRoute;$('routeClear').onclick=()=>{S.route=[];S.routeProfile=[];$('routeInfo').textContent='GPXルート未読み込み';$('routeDistance').textContent=$('routeAscent').textContent=$('routeDescent').textContent=$('routeRemaining').textContent=$('routeETA').textContent=$('routeDeviation').textContent='—';$('routeFit').disabled=$('routeClear').disabled=true;renderProfile();queueRender()};
+$('cacheClear').onclick=clearCache;$('clearView').onclick=()=>{for(const p of S.terrainPacks)for(const b of p.imageCache.values())b.close?.();S.terrainPacks=[];S.tiles=[];S.terrainImageCache.clear();S.terrainImagePending.clear();updateTileUI();updateCRSInfo();updateEmpty();updateGPSUI();queueRender();toast('表示を解除しました（端末内キャッシュは保持）')};$('savePng').onclick=()=>{if(!S.terrainPacks.length){toast('保存する地形表示がありません');return}canvas.toBlob(b=>{if(b)downloadBlob(b,'terrain-lab-view.png')},'image/png')};
+S.gps.staleTimer=setInterval(()=>{refreshGPSReliability();if(S.gps.fix&&Date.now()-S.gps.fix.time>15000){$('gpsIndicator').classList.remove('active');$('gpsStateText').textContent='測位更新停止・再取得を待っています';if(S.route.length&&S.routeNav.judgement!=='保留')updateRouteNavigation()}},2000);window.addEventListener('pagehide',()=>{if(S.gps.watch!==null)navigator.geolocation.clearWatch(S.gps.watch);if(S.gps.staleTimer)clearInterval(S.gps.staleTimer)});const ro=new ResizeObserver(resize);ro.observe(stage);window.addEventListener('resize',resize);resize();updateEmpty();updateTerrainQueue();renderGPSHistory();restoreCache();
+})();
+</script>
+
+<script>
+// TERRAIN LAB PWA shell registration. This is intentionally scoped to this folder.
+(() => {
+  const status = document.getElementById('offlineShellStatus');
+  const installButton = document.getElementById('installPwaBtn');
+  let deferredInstallPrompt = null;
+  const setStatus = (message) => { if (status) status.textContent = message; };
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.classList.remove('hidden');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installButton) installButton.classList.add('hidden');
+    setStatus('ホーム画面へのインストールが完了しました。アプリ本体はオフライン起動できます。');
+  });
+  installButton?.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) {
+      setStatus('Chromeのメニュー、またはSafariの共有メニューから「ホーム画面に追加」を選択してください。');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    deferredInstallPrompt = null;
+    installButton.classList.add('hidden');
+  });
+
+  if (!('serviceWorker' in navigator)) {
+    setStatus('このブラウザではService Workerを利用できません。オンラインで通常利用してください。');
+    return;
+  }
+  if (!window.isSecureContext || !/^https:$/.test(location.protocol)) {
+    setStatus('オフライン起動にはHTTPSでの公開が必要です。');
+    return;
+  }
+
+  const appBase = new URL('./', location.href);
+  const workerURL = new URL('sw.js', appBase);
+  navigator.serviceWorker.register(workerURL.href, {
+    scope: appBase.pathname,
+    updateViaCache: 'none'
+  }).then((registration) => {
+    const describe = () => {
+      if (navigator.serviceWorker.controller) {
+        setStatus('オフライン対応済み：アプリ本体は端末内に保存されています。地図データは別途保存状態を確認してください。');
+      } else if (registration.active) {
+        setStatus('Service Workerは有効です。ページを再読み込みするとオフライン制御が有効になります。');
+      } else {
+        setStatus('オフライン用データを準備しています。オンラインのまま読み込みを完了してください。');
+      }
+    };
+    describe();
+    navigator.serviceWorker.addEventListener('controllerchange', describe);
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      worker?.addEventListener('statechange', describe);
+    });
+    window.addEventListener('online', () => registration.update().catch(() => {}));
+  }).catch((error) => {
+    console.warn('TERRAIN LAB service worker registration failed:', error);
+    setStatus('オフライン機能を登録できませんでした。sw.jsとmanifest.webmanifestが同じフォルダにあるか確認してください。');
+  });
+})();
+</script>
+
+</body>
+</html>
