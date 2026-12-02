@@ -12,7 +12,7 @@
 <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 
-<title>Terrain Lab 5.4 — Hiking Map Navigator</title>
+<title>Terrain Lab 5.6 — Hiking Map Navigator</title>
 <style>
 :root{color-scheme:dark;--bg:#17191c;--panel:#202328;--panel2:#252a30;--line:#3a4048;--text:#e8eaed;--muted:#99a1aa;--soft:#c6cbd1;--accent:#d45a55;--accent2:#e9997f;--cyan:#50c1c5;--good:#8fc5a4;--warn:#d9b06c;--danger:#d66c68;font:13px/1.55 "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text)}body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column;min-height:0}header{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#191c20}.brandmark{width:30px;height:30px;border:1px solid #8b514b;color:#ef9b85;display:grid;place-items:center;font:600 12px/1 "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.06em}.brand{font-size:12px;letter-spacing:.16em;font-weight:650}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em;font-weight:400}.spacer{flex:1}.status{display:flex;align-items:center;gap:8px;font:10px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.1em;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;background:#65717b}.dot.on{background:var(--good);box-shadow:0 0 8px #8fc5a466}.workspace{flex:1;min-height:0;display:grid;grid-template-columns:350px minmax(0,1fr)}aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;overscroll-behavior:contain;padding:15px 16px 24px}.section{padding:0 0 15px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#d0a097;font:10px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.13em}.index{color:#7e8791}.rule{height:1px;background:var(--line);margin:2px 0 15px}.drop{display:flex;gap:12px;align-items:center;padding:13px;border:1px dashed #646b73;border-radius:7px;background:#252a30;cursor:pointer;transition:.15s}.drop:hover,.drop.drag{border-color:var(--accent2);background:#30282a}.glyph{width:30px;height:30px;display:grid;place-items:center;border:1px solid #76514e;color:var(--accent2);font-size:18px}.drop b{display:block;font-size:12px;font-weight:600}.drop small{display:block;color:var(--muted);font-size:10px}.hidden{display:none!important}.fileinfo,.readout,.cache-status{margin-top:8px;padding:9px 10px;border:1px solid #343a42;background:#1b1f23;border-radius:5px;color:var(--soft);font-size:11px;white-space:pre-line;overflow-wrap:anywhere}.fileinfo strong{color:#f1f2f3}.subnote,.note{font-size:10px;color:var(--muted);line-height:1.65;margin:8px 0 0}.tilelist{display:grid;gap:5px;margin-top:7px}.tileitem{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1a1e22;border:1px solid #333941;border-radius:4px;font-size:10px;color:#b9c0c7;min-width:0}.tileitem span{flex:1;min-width:0;overflow-wrap:anywhere}.tileitem button{flex:0 0 auto}.field{margin-top:10px}.field label,.fieldtop{display:block;color:#c5cbd2;font-size:10px;margin-bottom:5px}.select,input[type=number]{width:100%;background:#191d21;border:1px solid #414850;color:var(--text);border-radius:4px;padding:8px 9px;font:11px inherit;outline:none}.select:focus,input:focus{border-color:#b67a70}input[type=range]{width:100%;accent-color:var(--accent2);margin:3px 0}.rangehead{display:flex;justify-content:space-between;align-items:center;color:#c8cdd2;font-size:10px;margin-bottom:3px}.rangehead output{font:10px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;color:var(--accent2)}.range{margin-top:10px}.checkrow{display:flex;align-items:center;gap:8px;margin-top:9px;color:#c8cdd2;font-size:11px}.checkrow input{accent-color:var(--accent2)}button{border:1px solid #48515a;border-radius:4px;background:#2a3036;color:var(--text);padding:7px 10px;font:11px inherit;cursor:pointer;transition:.15s}button:hover:not(:disabled){border-color:#b47b70;background:#34373b}button:disabled{opacity:.38;cursor:default}.primary{background:#633b3a;border-color:#a05d55;color:#fff}.primary:hover:not(:disabled){background:#754340}.danger{border-color:#80504d;color:#e99b91;background:#302526}.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.btnrow button{flex:1}.main{min-width:0;min-height:0;display:flex;flex-direction:column;background:#202328}.toolbar{height:43px;flex:0 0 43px;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid #343a42;background:#1d2126}.toolbtn{width:29px;height:28px;padding:0;font-size:16px}.toolsep{width:1px;height:17px;background:#3c424a;margin:0 4px}.toolbarlabel{font:10px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.13em;color:var(--muted)}.coord{font:10px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;color:#c0c7ce;white-space:nowrap}.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#e7e4da}#mapCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#mapCanvas.dragging{cursor:grabbing}.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty.hidden{display:none}.empty-card{max-width:420px;padding:24px 28px;text-align:center;border:1px solid #50565e;background:rgba(26,29,33,.94);border-radius:7px;box-shadow:0 12px 45px #0004}.empty-symbol{width:44px;height:44px;margin:0 auto 13px;border:1px solid #76504c;color:#e18a77;display:grid;place-items:center;font-size:22px}.empty-card h1{font-size:15px;letter-spacing:.07em;margin:0 0 7px;font-weight:600}.empty-card p{font-size:11px;color:#aeb5bd;line-height:1.8;margin:0}.hint{margin-top:13px;color:#d28a79;font:9px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.08em}.progress{position:absolute;left:0;right:0;top:0;height:2px;background:transparent;opacity:0;pointer-events:none}.progress.show{opacity:1}.progress span{display:block;width:0;height:100%;background:#df8c78;transition:width .12s}.toast{position:absolute;left:50%;bottom:17px;transform:translateX(-50%);padding:8px 13px;background:#191d22;border:1px solid #59616a;border-radius:5px;color:#f1f2f3;font-size:11px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1}.bottom{height:29px;flex:0 0 29px;display:flex;align-items:center;gap:14px;padding:0 12px;border-top:1px solid #343a42;background:#1b1f23;color:#9da5ae;font:9px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif}.legend{display:flex;align-items:center;gap:7px}.legendbar{width:86px;height:6px;background:linear-gradient(90deg,#f8f6ee,#c6dddd,#bd4447)}.gps-status{display:flex;align-items:center;gap:7px;margin-top:8px}.gps-indicator{width:7px;height:7px;border-radius:50%;background:#69727c}.gps-indicator.active{background:#63c3d2;box-shadow:0 0 8px #63c3d277}.route-stats{display:flex;gap:6px;margin-top:7px}.stat{flex:1;min-width:0;padding:7px 8px;background:#1a1e22;border:1px solid #353c44;border-radius:4px}.stat span{display:block;color:var(--muted);font-size:9px}.stat b{display:block;color:#e4e7ea;font:12px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif;margin-top:2px}.profile-wrap{margin-top:8px;border:1px solid #363d45;border-radius:4px;background:#191d21;overflow:hidden}.profile-wrap canvas{display:block;width:100%;height:86px}.smallhint{font-size:9px;color:var(--muted);margin-top:5px}.mobile-only{display:none}
@@ -264,16 +264,360 @@ button,input,select{font-family:inherit}
   .compass-widget{left:12px;top:9px}
 }
 
+
+
+/* 5.6 — Android 17 / Material 3 Expressive-inspired field navigation polish.
+   The map remains the primary surface; expressive motion and rounded controls
+   are limited to navigation chrome so they do not obscure terrain detail. */
+:root{
+  --md-primary:#365f58;
+  --md-primary-strong:#294d47;
+  --md-primary-container:#dcebe6;
+  --md-on-primary-container:#203f39;
+  --md-surface:#f8faf8;
+  --md-surface-container:#edf2ef;
+  --md-outline:#d3ded9;
+  --md-shadow:0 3px 14px rgba(28,52,44,.14);
+}
+button,.header-action,.toolbtn,.map-zoom-control button,.gps-fab{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.header-action,.toolbtn,.map-zoom-control,.gps-fab,.compass-widget,.scale-bar,.help-card,#controlSheet,.mobile-dock{
+  box-shadow:var(--md-shadow);
+}
+.header-action,.toolbtn,.map-zoom-control button,.gps-fab,.mobile-dock button{
+  transition:background-color .18s cubic-bezier(.2,.8,.2,1),color .18s ease,border-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease;
+}
+/* Correct the dial's transform pivot: the needle hub and SVG viewBox now share (32,32). */
+#compassRose{
+  transform-box:view-box;
+  transform-origin:32px 32px;
+  will-change:transform;
+}
+.compass-widget{
+  width:70px;height:70px;gap:0;
+  border:1px solid rgba(176,194,185,.92);
+  border-radius:22px;
+  background:rgba(250,252,250,.94);
+  backdrop-filter:blur(16px) saturate(1.25);
+  -webkit-backdrop-filter:blur(16px) saturate(1.25);
+  box-shadow:0 4px 18px rgba(31,58,49,.16);
+  overflow:visible;
+}
+.compass-widget svg{width:54px;height:54px;overflow:visible;flex:0 0 auto}
+.compass-widget .heading-read{margin-top:-1px;font-size:10px;letter-spacing:.01em;color:#294d47}
+.compass-widget .north-letter{font-size:8.5px;fill:#a64d42}
+.compass-widget .needle-red{fill:#b84f48;stroke:#923e39;stroke-width:.85}
+.compass-widget .needle-white{fill:#f5f8f6;stroke:#55756b;stroke-width:.85}
+.map-zoom-control{
+  gap:5px;padding:5px;border:1px solid rgba(174,194,184,.95);
+  border-radius:22px;background:rgba(250,252,250,.94);
+  backdrop-filter:blur(16px) saturate(1.2);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);
+  overflow:visible;
+}
+.map-zoom-control button{
+  width:42px;height:42px;min-height:42px;border:0!important;
+  border-radius:16px!important;background:transparent;color:var(--md-primary-strong);
+}
+.map-zoom-control button+button{border-top:0}
+.map-zoom-control button:hover,.map-zoom-control button:focus-visible{background:var(--md-primary-container)}
+.map-zoom-control button:active{background:#c9dfd6;transform:scale(.94)}
+.gps-fab{
+  min-width:54px;height:54px;border:1px solid #b6cec4;border-radius:20px;
+  background:rgba(249,252,249,.96);color:var(--md-primary-strong);
+  box-shadow:0 4px 18px rgba(31,58,49,.16);
+}
+.gps-fab.active{background:#dcebe6;border-color:#82aa9a;color:#214a40}
+.scale-bar{border-radius:14px;border-color:#c7d5ce;background:rgba(250,252,250,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.measure-badge{border:1px solid #d5c18e;border-radius:18px;background:rgba(255,250,235,.96);color:#57472c}
+.help-card{border-radius:24px}
+.help-head{border-radius:24px 24px 0 0}
+button:focus-visible,.header-action:focus-visible,.toolbtn:focus-visible{outline:3px solid #7ba99a;outline-offset:2px}
+@media(max-width:680px){
+  /* Map takes the foreground; the five upper actions become unframed icon affordances. */
+  header{background:rgba(248,250,248,.90);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border-bottom:1px solid rgba(208,220,214,.72)}
+  .brandmark{border:0;border-radius:11px;background:#dcebe6;color:#294d47;font-weight:800}
+  .header-action,.toolbar .toolbtn{
+    width:42px;min-width:42px;height:42px;min-height:42px;padding:0;
+    border:0!important;border-radius:50%!important;background:transparent!important;
+    box-shadow:none!important;color:#365f58;
+  }
+  .header-action .svg-icon,.toolbar .toolbtn .svg-icon{width:22px;height:22px}
+  .header-action:active,.toolbar .toolbtn:active{background:#dcebe6!important;transform:scale(.94)}
+  .header-action span{display:none}
+  .status{display:none}
+  .toolbar{background:rgba(248,250,248,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:rgba(208,220,214,.55)}
+  .toolbar .toolsep{display:none}
+  /* Floating, tonal navigation capsule instead of a full-width framed dock. */
+  .workspace{inset:48px 0 calc(84px + env(safe-area-inset-bottom))!important}
+  .mobile-dock{
+    left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));
+    width:auto;height:calc(66px + env(safe-area-inset-bottom));
+    padding:6px 9px calc(6px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+    border:1px solid rgba(199,214,206,.92);border-radius:25px;
+    background:rgba(248,251,248,.91);color:#294d47;
+    box-shadow:0 8px 28px rgba(32,57,48,.16);
+    backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35);
+  }
+  .mobile-dock button{
+    min-height:50px;padding:5px 3px;gap:2px;border:0!important;border-radius:19px;
+    background:transparent!important;color:#526b61;font-size:10px;font-weight:600;
+  }
+  .mobile-dock .dock-icon{font-size:0;line-height:1}
+  .mobile-dock .dock-icon .svg-icon{width:22px;height:22px;stroke-width:1.9}
+  .mobile-dock button.dock-active,.mobile-dock button:active{
+    background:#dcebe6!important;color:#234d42;border:0!important;
+  }
+  .mobile-dock button:active{transform:scale(.96)}
+  aside#controlSheet{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:25px 25px 20px 20px;background:#f8faf8}
+  .sheet-head{background:#f8faf8;border-radius:25px 25px 0 0}
+  .sheet-grip{width:42px;height:4px;border-radius:999px;background:#9bb1a7}
+  .compass-widget{left:max(12px,env(safe-area-inset-left));top:12px;width:68px;height:68px;border-radius:22px}
+  .compass-widget svg{width:51px;height:51px}
+  .gps-fab{right:max(13px,env(safe-area-inset-right));bottom:13px;width:54px;min-width:54px;height:54px;padding:0;border-radius:20px}
+  .gps-fab span{display:none}
+  .map-zoom-control{right:max(13px,env(safe-area-inset-right));top:82px;padding:5px;border-radius:22px}
+  .map-zoom-control button{width:42px;height:42px;min-height:42px;border-radius:16px!important}
+  .scale-bar{border-radius:14px}
+  .sheet-backdrop.open{inset:48px 0 0;background:rgba(33,54,46,.20);backdrop-filter:blur(2px)}
+}
+@media(max-width:390px){
+  .workspace{inset:48px 0 calc(82px + env(safe-area-inset-bottom))!important}
+  .mobile-dock{left:9px;right:9px;gap:3px;padding-left:6px;padding-right:6px}
+  .mobile-dock button{font-size:9px}
+  .header-action,.toolbar .toolbtn{width:40px;min-width:40px;height:40px;min-height:40px}
+}
+@media(orientation:landscape) and (max-width:900px) and (pointer:coarse){
+  .workspace{inset:44px 0 calc(70px + env(safe-area-inset-bottom))!important}
+  .mobile-dock{left:16px;right:16px;bottom:calc(6px + env(safe-area-inset-bottom));height:calc(54px + env(safe-area-inset-bottom));padding:3px 8px calc(3px + env(safe-area-inset-bottom));border-radius:22px}
+  .mobile-dock button{min-height:43px}
+  aside#controlSheet{bottom:calc(78px + env(safe-area-inset-bottom));max-height:82dvh}
+  .compass-widget{left:12px;top:8px}
+  .map-zoom-control{right:12px;top:8px}
+  .gps-fab{right:12px;bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .header-action,.toolbtn,.map-zoom-control button,.gps-fab,.mobile-dock button{transition:none!important}
+}
+
+
+
+/* 5.6 — unified operation/settings controls.
+   Keep the same restrained Material 3 tonal language across navigation and settings.
+   Compact outer spacing to ~80% while preserving comfortable inner padding. */
+:root{
+  --md-primary:#365f58;
+  --md-primary-strong:#294d47;
+  --md-primary-container:#dcebe6;
+  --md-on-primary-container:#203f39;
+  --md-surface:#f8faf8;
+  --md-surface-container:#eef3f0;
+  --md-surface-container-high:#e5ece8;
+  --md-outline:#cbd8d1;
+  --md-outline-strong:#aebfb5;
+}
+/* The five upper navigation actions are intentionally flat: no elevation/shadow. */
+header .header-action,
+.toolbar .toolbtn,
+.toolbar button{
+  box-shadow:none!important;
+  filter:none!important;
+}
+header .header-action:hover,
+.toolbar .toolbtn:hover,
+.toolbar button:hover{
+  box-shadow:none!important;
+}
+/* Desktop control pane */
+#controlSheet{
+  background:var(--md-surface);
+  color:#263d49;
+  padding:12px 13px 19px;
+}
+#controlSheet .section{padding:0 0 12px}
+#controlSheet .rule{margin:2px 0 12px;background:#dbe4df}
+#controlSheet .section-head{
+  margin-bottom:8px;
+  color:#49685e;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+#controlSheet .section-head .index{color:#788c83;font-weight:500}
+#controlSheet .field{margin-top:8px}
+#controlSheet .field label,
+#controlSheet .fieldtop,
+#controlSheet .rangehead,
+#controlSheet .checkrow{color:#405a65;font-size:11px}
+#controlSheet .note,
+#controlSheet .subnote{color:#71818a;font-size:10px;line-height:1.55;margin-top:6px}
+#controlSheet .btnrow{gap:6px;margin-top:7px}
+#controlSheet button:not(.sheet-head button){
+  min-width:0;
+  min-height:42px;
+  padding:9px 12px;
+  border:1px solid var(--md-outline-strong);
+  border-radius:14px;
+  background:var(--md-surface-container);
+  color:#29464e;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.35;
+  white-space:normal;
+  box-shadow:none;
+}
+#controlSheet button:not(.sheet-head button):hover:not(:disabled){
+  background:var(--md-surface-container-high);
+  border-color:#9fb5aa;
+}
+#controlSheet button:not(.sheet-head button):active:not(:disabled){
+  background:#dcebe6;
+  transform:scale(.985);
+}
+#controlSheet button.primary{
+  background:#dcebe6;
+  border-color:#aac7b9;
+  color:#21483e;
+}
+#controlSheet button.primary:hover:not(:disabled){background:#cfe3d9}
+#controlSheet button.danger{
+  background:#f8e9e7;
+  border-color:#dfc0bc;
+  color:#8d3d38;
+}
+#controlSheet .drop{
+  min-height:54px;
+  gap:10px;
+  padding:12px 13px;
+  border:1px dashed #9fb6aa;
+  border-radius:15px;
+  background:var(--md-surface-container);
+  color:#29464e;
+}
+#controlSheet .drop:hover,
+#controlSheet .drop.drag{background:#e4efea;border-color:#789b8b}
+#controlSheet .glyph{
+  width:32px;height:32px;flex:0 0 32px;
+  border:1px solid #bfd2c8;border-radius:11px;
+  background:#f8fbf8;color:#426c5d;
+}
+#controlSheet .drop b{font-size:12px;color:#29464e}
+#controlSheet .drop small{font-size:10px;color:#71818a;line-height:1.4}
+#controlSheet .fileinfo,
+#controlSheet .readout,
+#controlSheet .cache-status{
+  margin-top:7px;
+  padding:10px 12px;
+  border:1px solid #d6e1db;
+  border-radius:13px;
+  background:#f0f4f1;
+  color:#405965;
+  font-size:11px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+#controlSheet .fileinfo strong{color:#29464e}
+#controlSheet .tilelist{gap:5px;margin-top:6px}
+#controlSheet .tileitem{
+  gap:8px;padding:8px 10px;
+  border:1px solid #dce5df;border-radius:11px;
+  background:#f4f7f4;color:#4c626b;
+}
+#controlSheet .select,
+#controlSheet select,
+#controlSheet input[type="number"],
+#controlSheet input[type="text"]{
+  display:block;
+  width:100%;min-width:0;
+  min-height:44px;height:auto;
+  padding:10px 12px;
+  border:1px solid #bdcdc4;
+  border-radius:13px;
+  background:#f4f7f4;
+  color:#29434f;
+  font-family:inherit;font-size:12px;line-height:1.4;
+  outline:none;
+}
+#controlSheet .select:focus,
+#controlSheet select:focus,
+#controlSheet input:focus{border-color:#719988;box-shadow:0 0 0 3px #8ab4a326}
+#controlSheet select{padding-right:34px}
+#controlSheet input[type="range"]{accent-color:#477665;margin:5px 0 2px}
+#controlSheet .range{margin-top:9px}
+#controlSheet .rangehead output{color:#477665;font-weight:650}
+#controlSheet .checkrow{
+  display:flex;align-items:center;gap:9px;
+  min-height:38px;margin-top:5px;padding:7px 9px;
+  border:1px solid transparent;border-radius:12px;
+  background:#f2f6f3;color:#405963;
+  line-height:1.4;
+}
+#controlSheet .checkrow:has(input:checked){background:#e8f1ec;border-color:#d4e3da}
+#controlSheet .checkrow input{width:17px;height:17px;flex:0 0 17px;margin:0;accent-color:#477665}
+#controlSheet .gps-status{margin-top:6px}
+#controlSheet .gps-indicator{width:8px;height:8px}
+#controlSheet .route-stats{gap:6px;margin-top:6px}
+#controlSheet .stat{
+  min-width:0;padding:9px 10px;
+  border:1px solid #d8e2dc;border-radius:12px;
+  background:#f1f5f2;
+}
+#controlSheet .stat span{font-size:9px;color:#72838a;line-height:1.35}
+#controlSheet .stat b{font-size:12px;color:#29434f;line-height:1.35;overflow-wrap:anywhere}
+#controlSheet .profile-wrap{margin-top:7px;border:1px solid #d8e2dc;border-radius:13px;background:#f3f6f4}
+#controlSheet .smallhint{color:#74848c;line-height:1.45}
+#controlSheet .scale-field{gap:7px;margin-top:8px}
+#controlSheet .scale-field .prefix{padding-left:2px}
+#controlSheet .scale-field input{min-height:42px;padding:9px 11px;border-radius:12px}
+#controlSheet .scale-field button{min-height:42px}
+/* Mobile sheet uses the same controls; only its shell and outer spacing change. */
+@media(max-width:680px){
+  aside#controlSheet{
+    padding:0 11px 16px;
+    background:var(--md-surface);
+  }
+  #controlSheet .sheet-head{
+    margin-left:-11px;margin-right:-11px;
+    padding:9px 11px 10px;
+    background:var(--md-surface);
+    border-bottom:1px solid #dbe4df;
+  }
+  #controlSheet .section{padding-bottom:11px}
+  #controlSheet .rule{margin:1px 0 11px}
+  #controlSheet .section-head{margin-bottom:7px}
+  #controlSheet .btnrow{gap:6px;margin-top:7px}
+  #controlSheet button:not(.sheet-head button){min-height:42px;padding:9px 11px}
+  #controlSheet .fileinfo,#controlSheet .readout,#controlSheet .cache-status{padding:10px 12px}
+  #controlSheet .checkrow{min-height:40px;padding:8px 10px}
+  #controlSheet .stat{padding:9px 9px}
+}
+@media(max-width:390px){
+  #controlSheet{font-size:12px}
+  #controlSheet .section-head{font-size:9px}
+  #controlSheet .btnrow{gap:5px}
+  #controlSheet button:not(.sheet-head button){padding:9px 10px;font-size:11px}
+  #controlSheet .drop{padding:12px 12px}
+  #controlSheet .fileinfo,#controlSheet .readout,#controlSheet .cache-status{padding:10px 11px}
+}
+@media(orientation:landscape) and (max-width:900px) and (pointer:coarse){
+  aside#controlSheet{padding-left:11px;padding-right:11px}
+  #controlSheet .sheet-head{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <div class="brandmark">TL</div>
-  <div class="brand">TERRAIN LAB<small>5.4</small></div>
+  <div class="brand">TERRAIN LAB<small>5.6</small></div>
   <div class="spacer"></div>
-  <button id="panelOpen" class="header-action" type="button" aria-label="操作パネルを開く" title="操作">☰ <span>操作</span></button>
-  <button id="helpOpen" class="header-action help-action" type="button" aria-label="使い方・注意事項" title="ガイド">? <span>ガイド</span></button>
+  <button id="panelOpen" class="header-action" type="button" aria-label="操作パネルを開く" title="操作"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.7" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span>操作</span></button>
+  <button id="helpOpen" class="header-action help-action" type="button" aria-label="使い方・注意事項" title="ガイド"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.5 1.8c-1.1 1-2 1.4-2 3"/><path d="M12 17.5h.01"/></svg><span>ガイド</span></button>
   <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">LOCAL ONLY</span></div>
 </header>
 <div class="workspace">
@@ -364,7 +708,7 @@ button,input,select{font-family:inherit}
     <canvas id="mapCanvas" aria-label="地形表示。ドラッグで移動、二本指ピンチまたはホイールで拡大縮小"></canvas>
     <div class="map-zoom-control" aria-label="地図の拡大縮小"><button id="zoomIn" type="button" title="拡大" aria-label="拡大"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoomOut" type="button" title="縮小" aria-label="縮小"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
     <div id="centerReticle" class="center-reticle" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 1.5v8M16 22.5v8M1.5 16h8M22.5 16h8" stroke="#203b4b" stroke-width="3.5" stroke-linecap="round"/><path d="M16 1.5v8M16 22.5v8M1.5 16h8M22.5 16h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="16" r="3.1" fill="#fff" stroke="#203b4b" stroke-width="1.2"/></svg></div>
-    <div id="compassWidget" class="compass-widget" aria-label="方位磁石"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#f8fafb" stroke="#738793" stroke-width="1.2"/><circle cx="32" cy="32" r="23" fill="none" stroke="#c2cdd3" stroke-width=".8" stroke-dasharray="1.5 2.5"/><g id="compassRose"><text class="north-letter" x="32" y="11" text-anchor="middle">N</text><path class="needle-red" d="M32 14 25.8 34 32 31.5 38.2 34Z"/><path class="needle-white" d="M32 50 25.8 34 32 36.5 38.2 34Z"/><path d="M32 8v4M56 32h-4M32 56v-4M8 32h4" stroke="#7b8e98" stroke-width="1"/></g><circle cx="32" cy="34" r="2.7" fill="#fff" stroke="#496270" stroke-width="1"/></svg><span id="compassHeading" class="heading-read">—°</span></div>
+    <div id="compassWidget" class="compass-widget" aria-label="方位磁石"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#f8fafb" stroke="#738793" stroke-width="1.2"/><circle cx="32" cy="32" r="23" fill="none" stroke="#c2cdd3" stroke-width=".8" stroke-dasharray="1.5 2.5"/><g id="compassRose"><text class="north-letter" x="32" y="11" text-anchor="middle">N</text><path class="needle-red" d="M32 9 25.8 34 32 30.5 38.2 34Z"/><path class="needle-white" d="M32 55 25.8 30 32 33.5 38.2 30Z"/><path d="M32 4v5M60 32h-5M32 60v-5M4 32h5" stroke="#7b8e98" stroke-width="1"/></g><circle cx="32" cy="32" r="2.9" fill="#fff" stroke="#496270" stroke-width="1.1"/></svg><span id="compassHeading" class="heading-read">—°</span></div>
     <div id="scaleBar" class="scale-bar" aria-label="地図縮尺"><span id="scaleBarLabel">—</span><svg id="scaleRuleSvg" class="scale-rule-svg" viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><line id="scaleBaseline" x1="1" y1="12" x2="119" y2="12"/><line id="scaleTick0" x1="1" y1="3" x2="1" y2="13"/><line id="scaleTick1" x1="30.5" y1="6" x2="30.5" y2="13"/><line id="scaleTick2" x1="60" y1="6" x2="60" y2="13"/><line id="scaleTick3" x1="89.5" y1="6" x2="89.5" y2="13"/><line id="scaleTick4" x1="119" y1="3" x2="119" y2="13"/></svg></div>
     <button id="gpsFab" class="gps-fab" type="button" aria-label="GPSを開始"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/></svg><span>GPS</span></button>
     <div id="measureBadge" class="measure-badge hidden">計測 0 m</div>
@@ -377,7 +721,7 @@ button,input,select{font-family:inherit}
 <div id="sheetBackdrop" class="sheet-backdrop" aria-hidden="true"></div>
 <nav id="mobileDock" class="mobile-dock" aria-label="地図操作">
   <button type="button" data-mobile-action="display"><span class="dock-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="19" r="2" fill="currentColor"/></svg></span><span>表示</span></button>
-  <button type="button" data-mobile-action="route"><span class="dock-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.2"/><circle cx="18.5" cy="5.5" r="2.2"/><path d="M7 17c5-1 1-8 7-9.5l2.5-.7"/></svg></span><span>ルート</span></button>
+  <button type="button" data-mobile-action="route"><span class="dock-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.2"/><circle cx="18.5" cy="5.6" r="2.2"/><path d="M7 17c5-1 1-8 7-9.5l2.5-.7"/></svg></span><span>ルート</span></button>
   <button type="button" data-mobile-action="measure"><span class="dock-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 17.5 4 21 7.5 7.5 21 4 17.5Z"/><path d="m13.5 8.5 2 2M10.5 11.5l2 2M7.5 14.5l2 2"/></svg></span><span>計測</span></button>
   <button type="button" data-mobile-action="menu"><span class="dock-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>操作</span></button>
 </nav>
@@ -391,7 +735,7 @@ button,input,select{font-family:inherit}
 <div id="helpModal" class="help-modal" aria-hidden="true">
   <div class="help-backdrop" data-help-close></div>
   <section class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <header class="help-head"><div><small>TERRAIN LAB 5.4</small><h2 id="helpTitle">ガイド・注意事項</h2></div><button id="helpClose" type="button" aria-label="閉じる">×</button></header>
+    <header class="help-head"><div><small>TERRAIN LAB 5.6</small><h2 id="helpTitle">ガイド・注意事項</h2></div><button id="helpClose" type="button" aria-label="閉じる">×</button></header>
     <div class="help-body">
       <section><h3>地図の操作</h3><p>1本指で移動、2本指ピンチで拡大・縮小します。ダブルタップで1段拡大、トリプルタップで1段縮小します。画面右側の＋／−でも操作できます。左下の縮尺バーは均等な目盛り付きで、表示設定から縮尺を数値指定できます。計測モードでは地図をタップして複数点間の距離を測れます。長押し（PCは右クリック）で地点メニューを開きます。画面中央の十字は表示設定で消せます。</p></section>
       <section><h3>地図パッケージ</h3><p>TERRAIN STUDIOで作成した .terrainlab を読み込みます。複数パッケージを重ねて表示できます。ズーム階層に合わせてPNGを切り替え、画面内とその近傍だけを読み込みます。</p></section>
@@ -667,7 +1011,7 @@ async function buildRelief(t,index,total){
 async function rebuildRelief(){if(!S.tiles.length)return;if(S._building){S._rebuildAgain=true;return}S._building=true;bottom('地形表現を生成中');progress(25,true);try{do{S._rebuildAgain=false;for(let i=0;i<S.tiles.length;i++)await buildRelief(S.tiles[i],i,S.tiles.length)}while(S._rebuildAgain);updateEmpty();queueRender();bottom('地形表現を更新しました')}catch(e){console.error(e);toast('地形描画エラー：'+e.message,6000)}finally{progress(0,false);S._building=false}}
 function drawGrid(w,h){if(!$('coordGrid').checked||(!S.terrainPacks.length&&!S.baseMap))return;const lat=clamp(worldLat(S.view.cy),-85.0511,85.0511),mpp=EARTH*Math.cos(rad(lat))/Math.max(1,S.view.scale);let raw=mpp*110,base=Math.pow(10,Math.floor(Math.log10(Math.max(raw,.000001)))),steps=[1,2,5,10],step=steps.find(n=>n*base>=raw)*base;if(!Number.isFinite(step)||step<=0)return;let lonStep=step/(111319.49*Math.max(.1,Math.cos(rad(lat)))),latStep=step/111132.92;let left=Math.max(-180,worldLon(S.view.cx-w/2/S.view.scale)),right=Math.min(180,worldLon(S.view.cx+w/2/S.view.scale)),top=Math.min(85.0511,worldLat(S.view.cy-h/2/S.view.scale)),bottomLat=Math.max(-85.0511,worldLat(S.view.cy+h/2/S.view.scale));if(right<=left||top<=bottomLat)return;while((lonStep*111319.49*Math.max(.1,Math.cos(rad(lat)))/mpp)<75||(latStep*111132.92/mpp)<75||(right-left)/lonStep>28||(top-bottomLat)/latStep>28){lonStep*=2;latStep*=2}ctx.save();ctx.strokeStyle='rgba(55,54,49,.16)';ctx.fillStyle='rgba(40,43,46,.76)';ctx.lineWidth=.7;ctx.font='9px "Noto Sans JP","Noto Sans CJK JP","Noto Sans","Yu Gothic UI",Meiryo,sans-serif';for(let lon=Math.ceil(left/lonStep)*lonStep;lon<=right;lon+=lonStep){const x=screenX(worldX(lon));if(x<0||x>w)continue;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.fillText(lon.toFixed(3)+'°',x+3,13)}for(let la=Math.ceil(bottomLat/latStep)*latStep;la<=top;la+=latStep){const y=screenY(mercY(la));if(y<0||y>h)continue;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillText(la.toFixed(3)+'°',5,y-3)}ctx.restore()}
 function niceScaleDistance(target){if(!(target>0))return null;const p=Math.pow(10,Math.floor(Math.log10(target))),q=target/p;return (q>=5?5:q>=2?2:1)*p}
-function updateScaleBar(mpp){const dist=niceScaleDistance(mpp*116);if(!dist){$('scaleBar').classList.add('hidden');return}const width=Math.max(1,Math.round(dist/mpp)),svg=$('scaleRuleSvg'),right=width-1,quarter=right/4;svg.setAttribute('width',String(width));svg.setAttribute('viewBox',`0 0 ${width} 14`);$('scaleBaseline').setAttribute('x1','1');$('scaleBaseline').setAttribute('x2',String(right));for(let i=0;i<5;i++){const x=1+quarter*i,line=$('scaleTick'+i);line.setAttribute('x1',String(x));line.setAttribute('x2',String(x));line.setAttribute('y1',(i===0||i===4)?'2':'6');line.setAttribute('y2','13')}svg.style.width=width+'px';$('scaleBar').classList.remove('hidden');$('scaleBarLabel').textContent=dist>=1000?`${(dist/1000).toFixed(dist%1000?1:0)} km`:`${Math.round(dist)} m`}
+function updateScaleBar(mpp){if(!S.terrainPacks.length&&!S.baseMap){$('scaleBar').classList.add('hidden');return}const dist=niceScaleDistance(mpp*116);if(!dist){$('scaleBar').classList.add('hidden');return}const width=Math.max(1,Math.round(dist/mpp)),svg=$('scaleRuleSvg'),right=width-1,quarter=right/4;svg.setAttribute('width',String(width));svg.setAttribute('viewBox',`0 0 ${width} 14`);$('scaleBaseline').setAttribute('x1','1');$('scaleBaseline').setAttribute('x2',String(right));for(let i=0;i<5;i++){const x=1+quarter*i,line=$('scaleTick'+i);line.setAttribute('x1',String(x));line.setAttribute('x2',String(x));line.setAttribute('y1',(i===0||i===4)?'2':'6');line.setAttribute('y2','13')}svg.style.width=width+'px';$('scaleBar').classList.remove('hidden');$('scaleBarLabel').textContent=dist>=1000?`${(dist/1000).toFixed(dist%1000?1:0)} km`:`${Math.round(dist)} m`}
 function currentScaleDenominator(){const lat=clamp(worldLat(S.view.cy),-85.0511,85.0511),mpp=EARTH*Math.cos(rad(lat))/Math.max(1,S.view.scale);return Math.max(1,Math.round((mpp/.000264583333)/100)*100)}
 function updateMapMetrics(){const scale=currentScaleDenominator(),valid=scale>=100&&scale<=10000000;$('mapNorth').textContent='北 ↑';$('mapScale').textContent=valid?`縮尺 1:${scale.toLocaleString('ja-JP')}`:'縮尺 —';$('scaleCurrent').textContent=valid?`現在の縮尺 1:${scale.toLocaleString('ja-JP')}`:'現在の縮尺 —';const input=$('scaleDenominator');if(document.activeElement!==input)input.value=valid?String(scale):'';const lat=clamp(worldLat(S.view.cy),-85.0511,85.0511),mpp=EARTH*Math.cos(rad(lat))/Math.max(1,S.view.scale);updateScaleBar(mpp)}
 function applyScaleDenominator(){const input=$('scaleDenominator'),denom=Number(input.value);if(!Number.isFinite(denom)||denom<100||denom>10000000){toast('縮尺は1:100〜1:10,000,000の範囲で入力してください');return}const lat=clamp(worldLat(S.view.cy),-85.0511,85.0511);S.view.scale=clamp(EARTH*Math.cos(rad(lat))/(denom*.000264583333),1e-5,1e9);queueRender();toast(`縮尺を1:${Math.round(denom).toLocaleString('ja-JP')}に設定しました`)}
