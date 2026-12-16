@@ -1,10 +1,10 @@
-/* TERRAIN LAB service worker — app shell only.
+/* TERRAIN LAB service worker — app shell only; offline background regions use IndexedDB.
  * Place beside index.html at /Web-Tools/TERRAIN/.
  * Large .terrainlab packages and user files are NEVER copied into CacheStorage.
  */
 'use strict';
 const CACHE_PREFIX = 'terrain-lab-shell-';
-const CACHE_NAME = CACHE_PREFIX + '5.8.0';
+const CACHE_NAME = CACHE_PREFIX + '6.1.0';
 const NETWORK_TIMEOUT_MS = 3500;
 const SHELL_FILES = [
   './index.html',
