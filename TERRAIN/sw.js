@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX = 'terrain-lab-shell-';
-const CACHE_NAME = CACHE_PREFIX + '6.3.1';
+const CACHE_NAME = CACHE_PREFIX + '6.4.1';
 const NETWORK_TIMEOUT_MS = 3500;
 const SHELL_FILES = [
   './index.html',
