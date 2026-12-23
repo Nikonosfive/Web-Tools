@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>AKA Flash Cards</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f6f6f6;
+      --surface-muted: #eeeeee;
+      --text: #171717;
+      --muted: #777777;
+      --line: #d7d7d7;
+      --line-strong: #a9a9a9;
+      --accent: #222222;
+      --accent-contrast: #ffffff;
+      --favorite: #b27b17;
+      --success: #315d46;
+      --warning: #8b552d;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: var(--bg); }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, .card-tap-area:focus-visible {
+      outline: 2px solid #555;
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      width: min(100%, 1040px);
+      min-height: 660px;
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 30px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      flex: 0 0 auto;
+    }
+    .eyebrow {
+      margin: 0 0 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .17em;
+    }
+    h1 { margin: 0; font-size: clamp(18px, 2.5vw, 23px); line-height: 1.2; letter-spacing: -.035em; }
+    .deck-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .control, .icon-button, .primary-button, .secondary-button, .quiet-button, .tab-button {
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 8px 13px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+    }
+    .control:hover, .icon-button:hover, .secondary-button:hover, .quiet-button:hover, .tab-button:hover { background: var(--surface-soft); }
+    .primary-button { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 650; }
+    .primary-button:hover { background: #444; border-color: #444; }
+    .secondary-button { font-weight: 600; }
+    .quiet-button { border-color: transparent; color: var(--muted); }
+    .icon-button { width: 42px; padding: 0; font-size: 19px; }
+    .control { padding: 7px 32px 7px 11px; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .study-overview { display: grid; gap: 9px; }
+    .overview-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .overview-left, .overview-right { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .mode-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .progress-track { height: 3px; background: var(--surface-muted); overflow: hidden; }
+    .progress-value { height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
+    .stats-inline { color: var(--muted); font-size: 11px; }
+
+    .card-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 345px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .card-topline, .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+    }
+    .card-topline { border-bottom: 1px solid var(--line); }
+    .side-label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .16em; }
+    .favorite-button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      color: #888;
+      cursor: pointer;
+      font-size: 25px;
+      line-height: 1;
+    }
+    .favorite-button:hover { background: var(--surface-soft); border-color: var(--line); }
+    .favorite-button.is-favorite { color: var(--favorite); }
+    .card-tap-area {
+      position: relative;
+      flex: 1;
+      min-height: 270px;
+      padding: 38px clamp(24px, 7vw, 86px) 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 19px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      overflow: hidden;
+    }
+    .card-side-indicator {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .card-text {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: clamp(19px, 3.4vw, 31px);
+      font-weight: 600;
+      line-height: 1.8;
+      letter-spacing: .015em;
+    }
+    .card-hint { color: #999; font-size: 11px; font-weight: 450; }
+    .tap-edge-hint {
+      position: absolute;
+      top: 50%;
+      color: #b2b2b2;
+      font-size: 11px;
+      opacity: .75;
+      pointer-events: none;
+      writing-mode: vertical-rl;
+    }
+    .tap-edge-hint.left { left: 10px; }
+    .tap-edge-hint.right { right: 10px; }
+    .card-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .card-id { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+    .status-label { display: inline-flex; align-items: center; gap: 5px; }
+    .status-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #aaa; }
+    .status-label.status-known { color: var(--success); }
+    .status-label.status-known::before { background: var(--success); }
+    .status-label.status-review { color: var(--warning); }
+    .status-label.status-review::before { background: var(--warning); }
+
+    .study-actions { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 9px; }
+    .study-actions button { min-height: 47px; }
+    .review-actions { display: flex; align-items: center; justify-content: center; gap: 9px; }
+    .review-actions button { min-width: 130px; }
+    .mark-button { border: 1px solid var(--line); border-radius: 6px; background: white; padding: 8px 14px; cursor: pointer; color: var(--muted); }
+    .mark-button:hover { background: var(--surface-soft); }
+    .mark-button.is-active.known { border-color: var(--success); color: var(--success); }
+    .mark-button.is-active.review { border-color: var(--warning); color: var(--warning); }
+
+    .bottom-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+    .auto-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .auto-button { min-width: 132px; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
+    input[type="checkbox"] { width: 15px; height: 15px; accent-color: #333; }
+    .bottom-note { color: #999; font-size: 10px; text-align: center; }
+
+    .empty-state { width: 100%; padding: 34px 15px; text-align: center; color: var(--muted); }
+    .empty-state strong { display: block; margin-bottom: 7px; color: var(--text); font-size: 17px; }
+
+    /* One integrated modal: list, favorites, settings and data */
+    .modal[hidden] { display: none; }
+    .modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 14px; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.38); }
+    .modal-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(900px, 100%);
+      max-height: min(88vh, 780px);
+      min-height: min(520px, 80vh);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+    .modal-header h2 { margin: 0; font-size: 17px; }
+    .close-button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 5px; background: white; cursor: pointer; font-size: 17px; }
+    .modal-tabs { display: flex; gap: 0; padding: 0 12px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+    .tab-button { min-height: 45px; padding: 10px 15px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); white-space: nowrap; }
+    .tab-button[aria-selected="true"] { border-bottom-color: var(--text); color: var(--text); font-weight: 700; background: white; }
+    .modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px; }
+    .tab-panel[hidden] { display: none; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 13px; }
+    .panel-heading h3 { margin: 0; font-size: 14px; }
+    .panel-description { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .search-input { width: min(320px, 100%); min-height: 39px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 5px; background: white; }
+    .card-list { display: grid; gap: 7px; }
+    .list-item { display: grid; grid-template-columns: 54px minmax(0, 1fr) 40px; align-items: stretch; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+    .list-number { display: grid; place-items: center; border-right: 1px solid var(--line); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .list-open { min-width: 0; border: 0; padding: 10px 12px; background: white; text-align: left; cursor: pointer; }
+    .list-open:hover { background: var(--surface-soft); }
+    .list-question { display: block; overflow: hidden; color: var(--text); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .list-answer { display: block; margin-top: 3px; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .list-favorite { border: 0; border-left: 1px solid var(--line); background: white; color: #999; cursor: pointer; font-size: 20px; }
+    .list-favorite.is-favorite { color: var(--favorite); }
+    .list-favorite:hover { background: var(--surface-soft); }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .setting-card { border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+    .setting-card h3 { margin: 0 0 11px; font-size: 13px; }
+    .setting-field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .setting-field:last-child { margin-bottom: 0; }
+    .setting-field label, .setting-caption { color: var(--muted); font-size: 11px; }
+    .setting-field input[type="number"], .setting-field select { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 5px; background: white; }
+    .setting-checks { display: grid; gap: 11px; }
+    .setting-checks .check-label { color: var(--text); font-size: 12px; }
+    .data-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .data-block { margin-bottom: 20px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+    .data-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+    .data-block h3 { margin: 0 0 7px; font-size: 13px; }
+    .data-block p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .help-list { margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px; }
+    .help-list li { margin: 5px 0; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    .toast {
+      position: fixed;
+      z-index: 1200;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px);
+      max-width: calc(100vw - 32px);
+      padding: 9px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: white;
+      color: var(--text);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease;
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 640px) {
+      .app-shell { min-height: 100vh; padding: 15px 13px 20px; gap: 15px; }
+      .app-header { align-items: flex-start; }
+      .brand-mark { width: 36px; height: 36px; }
+      .header-actions { gap: 5px; }
+      .header-actions .control { max-width: 125px; padding-right: 22px; font-size: 11px; }
+      .header-actions .secondary-button { padding: 7px 9px; font-size: 12px; }
+      .card-shell { min-height: 360px; }
+      .card-tap-area { min-height: 290px; padding: 30px 30px 24px; }
+      .card-text { font-size: clamp(19px, 5.2vw, 27px); }
+      .study-actions { grid-template-columns: .85fr 1.2fr .85fr; gap: 6px; }
+      .study-actions button { min-height: 44px; padding: 7px 5px; font-size: 12px; }
+      .review-actions button { min-width: 0; flex: 1; }
+      .modal { padding: 0; align-items: end; }
+      .modal-panel { width: 100%; max-height: 91vh; min-height: min(570px, 88vh); border-radius: 10px 10px 0 0; border-bottom: 0; }
+      .modal-body { padding: 14px; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .panel-heading { align-items: flex-start; }
+      .search-input { width: 100%; }
+    }
+
+    @media (max-width: 380px) {
+      .brand { gap: 8px; }
+      .deck-subtitle { font-size: 10px; }
+      .header-actions .control { max-width: 105px; }
+      .auto-controls { gap: 8px; }
+      .bottom-controls { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AKA</div>
+        <div>
+          <p class="eyebrow">STUDY / FLASHCARDS</p>
+          <h1>AKA Flash Cards</h1>
+          <p class="deck-subtitle">世界史一問一答 · 14章</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="studyMode" class="control" aria-label="学習対象">
+          <option value="all">すべて</option>
+          <option value="favorites">★ お気に入り</option>
+          <option value="review">要復習</option>
+          <option value="unknown">未評価</option>
+          <option value="known">覚えた</option>
+        </select>
+        <button id="openModalButton" class="secondary-button" type="button">メニュー　☰</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="study-overview" aria-label="学習状況">
+        <div class="overview-line">
+          <div class="overview-left">
+            <span id="modeLabel" class="mode-label">全カード</span>
+            <span id="cardCounter" class="counter">1 / 43</span>
+          </div>
+          <div class="overview-right">
+            <span id="statsInline" class="stats-inline">★ 0　覚えた 0　要復習 0</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-label="学習セット内の位置"><div id="progressValue" class="progress-value"></div></div>
+      </section>
+
+      <section class="card-shell" aria-label="フラッシュカード">
+        <div class="card-topline">
+          <span id="sideLabel" class="side-label">QUESTION / 表</span>
+          <button id="favoriteButton" class="favorite-button" type="button" aria-label="お気に入りに登録" aria-pressed="false" title="お気に入りに登録">☆</button>
+        </div>
+        <div id="cardTapArea" class="card-tap-area" role="button" tabindex="0" aria-label="カード。右側をタップするとめくり、左側をタップすると戻ります。ダブルタップでお気に入りを切り替えます。">
+          <span class="tap-edge-hint left" aria-hidden="true">← 戻る</span>
+          <div id="sideIndicator" class="card-side-indicator" aria-hidden="true">Q</div>
+          <div id="cardText" class="card-text">読み込み中...</div>
+          <div id="cardHint" class="card-hint">右側をタップしてめくる · ダブルタップでお気に入り</div>
+          <span class="tap-edge-hint right" aria-hidden="true">めくる →</span>
+        </div>
+        <div class="card-footer">
+          <span id="cardIdText" class="card-id">NO. 1</span>
+          <span id="statusText" class="status-label">未評価</span>
+        </div>
+      </section>
+
+      <div class="study-actions">
+        <button id="prevButton" class="secondary-button" type="button">← 前へ</button>
+        <button id="flipButton" class="primary-button" type="button">答えを見る →</button>
+        <button id="nextButton" class="secondary-button" type="button">次のカード →</button>
+      </div>
+
+      <div class="review-actions" aria-label="理解度の記録">
+        <button id="markReviewButton" class="mark-button" type="button">△ 要復習</button>
+        <button id="markKnownButton" class="mark-button" type="button">✓ 覚えた</button>
+      </div>
+
+      <div class="bottom-controls">
+        <div class="auto-controls">
+          <button id="autoButton" class="secondary-button auto-button" type="button" aria-pressed="false">▶ 自動再生</button>
+          <label class="check-label"><input id="repeatCheck" type="checkbox" checked> 最後まで再生したら繰り返す</label>
+        </div>
+        <button id="shuffleButton" class="quiet-button" type="button" aria-pressed="false">⤨ シャッフル</button>
+      </div>
+    </main>
+    <div class="bottom-note">タップ・スワイプ・キーボードで操作できます　／　学習記録はこのブラウザに保存されます</div>
+  </div>
+
+  <!-- 統合モーダル -->
+  <div id="appModal" class="modal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-header">
+        <h2 id="modalTitle">メニュー</h2>
+        <button id="closeModalButton" class="close-button" type="button" aria-label="閉じる">×</button>
+      </header>
+      <nav class="modal-tabs" role="tablist" aria-label="メニュー">
+        <button class="tab-button" type="button" role="tab" data-tab="cards" aria-selected="true">カード一覧</button>
+        <button class="tab-button" type="button" role="tab" data-tab="favorites" aria-selected="false">お気に入り</button>
+        <button class="tab-button" type="button" role="tab" data-tab="settings" aria-selected="false">学習設定</button>
+        <button class="tab-button" type="button" role="tab" data-tab="data" aria-selected="false">データ・ヘルプ</button>
+      </nav>
+      <div class="modal-body">
+        <section id="tab-cards" class="tab-panel" role="tabpanel">
+          <div class="panel-heading">
+            <div>
+              <h3>カード一覧</h3>
+              <p class="panel-description" id="listCount">カードを選ぶと、そのカードから学習を再開します。</p>
+            </div>
+            <input id="cardSearch" class="search-input" type="search" placeholder="問題・解答を検索" autocomplete="off" aria-label="カードを検索">
+          </div>
+          <div id="cardList" class="card-list"></div>
+        </section>
+        <section id="tab-favorites" class="tab-panel" role="tabpanel" hidden>
+          <div class="panel-heading">
+            <div>
+              <h3>お気に入り</h3>
+              <p class="panel-description">星を付けたカードだけを確認・復習できます。</p>
+            </div>
+            <button id="reviewFavoritesButton" class="primary-button" type="button">お気に入りを復習</button>
+          </div>
+          <div id="favoriteList" class="card-list"></div>
+        </section>
+        <section id="tab-settings" class="tab-panel" role="tabpanel" hidden>
+          <div class="settings-grid">
+            <div class="setting-card">
+              <h3>出題方法</h3>
+              <div class="setting-field">
+                <label for="settingsMode">学習するカード</label>
+                <select id="settingsMode">
+                  <option value="all">すべて</option>
+                  <option value="favorites">お気に入りのみ</option>
+                  <option value="review">要復習のみ</option>
+                  <option value="unknown">未評価のみ</option>
+                  <option value="known">覚えたカードのみ</option>
+                </select>
+              </div>
+              <div class="setting-field">
+                <label for="settingsOrder">カードの順序</label>
+                <select id="settingsOrder">
+                  <option value="sequential">番号順</option>
+                  <option value="random">ランダム</option>
+                </select>
+              </div>
+              <div class="setting-field">
+                <label class="check-label"><input id="reverseCheck" type="checkbox"> 表と裏を反転して出題</label>
+              </div>
+            </div>
+            <div class="setting-card">
+              <h3>自動再生</h3>
+              <div class="setting-field">
+                <label for="frontSeconds">表の表示時間（秒）</label>
+                <input id="frontSeconds" type="number" min="0.5" max="60" step="0.5" value="3">
+              </div>
+              <div class="setting-field">
+                <label for="backSeconds">裏の表示時間（秒）</label>
+                <input id="backSeconds" type="number" min="0.5" max="60" step="0.5" value="3">
+              </div>
+              <div class="setting-field">
+                <label class="check-label"><input id="repeatSettingsCheck" type="checkbox" checked> 最後のカードのあと先頭に戻る</label>
+              </div>
+            </div>
+          </div>
+          <p class="panel-description" style="margin-top:13px">設定は変更と同時に保存されます。自動再生中に設定を変更すると、自動再生はいったん停止します。</p>
+        </section>
+        <section id="tab-data" class="tab-panel" role="tabpanel" hidden>
+          <div class="data-block">
+            <h3>CSVデータ</h3>
+            <p>読み込み・書き出しは従来どおり「番号,問題文,解答」の3列です。お気に入りや理解度はCSVに含めず、このブラウザに別途保存します。</p>
+            <div class="data-actions">
+              <button id="exportCsvButton" class="secondary-button" type="button">CSVを書き出す</button>
+              <button id="importCsvButton" class="secondary-button" type="button">CSVを読み込む</button>
+              <input id="csvFileInput" class="file-input" type="file" accept=".csv,text/csv,text/plain">
+            </div>
+          </div>
+          <div class="data-block">
+            <h3>学習記録</h3>
+            <p id="recordSummary">お気に入り・理解度の記録状況</p>
+            <p>バックアップはJSON形式です。同じカードデータ（同じCSV）を使っている環境で復元できます。</p>
+            <div class="data-actions">
+              <button id="exportRecordButton" class="secondary-button" type="button">学習記録をバックアップ</button>
+              <button id="importRecordButton" class="secondary-button" type="button">学習記録を復元</button>
+              <input id="recordFileInput" class="file-input" type="file" accept=".json,application/json">
+              <button id="resetProgressButton" class="secondary-button" type="button">理解度をリセット</button>
+              <button id="resetAllButton" class="quiet-button" type="button">お気に入り・設定も含めて初期化</button>
+            </div>
+          </div>
+          <div class="data-block">
+            <h3>操作方法</h3>
+            <ul class="help-list">
+              <li>カード右側をタップ：表から裏へ、裏から次のカードへ進みます。</li>
+              <li>カード左側をタップ：裏から表へ戻り、表のときは前のカードへ戻ります。</li>
+              <li>右から左へのスワイプ：進む。左から右へのスワイプ：戻る。</li>
+              <li>カードをダブルタップ：お気に入り登録・解除。右上の星ボタンでも操作できます。</li>
+              <li>キーボード：← / → で移動、Spaceでめくる、Fでお気に入り、Escでメニューを閉じます。</li>
+              <li>「要復習」「覚えた」を付けると、学習対象を絞り込めます。</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // CSVの列構成は従来どおり「番号,問題文,解答」の3列です。
+    const CSV_DATA = `1,クシャトリヤ出身でカースト制度を否定した仏教を創始し釈迦牟尼の尊称で呼ばれる人物,ガウダマ＝シッダールタ
+2,クシャトリヤ出身でカースト制度のジャイナ教を創始しマハーヴィーラの尊称がある人物,ヴァルダマーナ
+3,菩薩信仰を奉じ衆生救済を目的とした大乗仏教を大成した人物（龍樹とも呼ばれる）,ナーガールジュナ
+4,グプタ朝期に往路は陸路で復路は海路で東晋まで行き「仏国記」を残した僧,法顕
+5,ヴァルダナ朝時代に往復ともに陸路で唐まで行き「大唐西域記」を残した僧,玄奘
+6,ラージブート時代に往復とも海路で唐まで行き「南海寄帰内法伝」を残した僧,義浄
+7,アレクサンドロス大王の侵入後のインドで初の統一国家であるマウリヤ朝を築いた王,チャンドラグプタ
+8,マウリヤ朝の最盛期にダルマを尊んだほか他全国に磨崖仏を築き仏典結集も実施した王,アショーカ
+9,大月氏から自立し西北インド〜中央アジアを支配したクシャーナ朝の最盛期の王,カニシカ
+10,グプタ朝を開始した王,チャンドラグプタ一世
+11,グプタ朝の最盛期でインド古典文化の黄金期を築いた王,チャンドラグプタ二世
+12,サンスクリット語による戯曲シャクンタラーを著した人物,カーリダーサ
+13,インドの分裂時代直前に短命のヴァルダナ朝を創始した王,ハルシャ＝ヴァルダナ
+14,春秋戦国時代の覇者の一人で斉王,桓公
+15,春秋戦国時代の覇者の一人で晋王,文公
+16,儒家の祖で仁を重要視し弟子による言行録「論語」が残る人物,孔子
+17,儒家で孔子の弟子二名（〇〇と〇〇の形式で五十音順）,荀子と孟子
+18,道家で無為自然に基づく生き方を説いた人物二名（〇〇と〇〇の形式で五十音順）,荘子と老子
+19,無差別の愛である兼愛と戦争を否定する非攻を説いた人物,墨子
+20,法家で秦の孝公に使え変法を実施した人物,商鞅
+21,法家で始皇帝の丞相となった人物（〇〇と〇〇の形式で五十音順）,韓非と李斯
+22,縦横家で合従策を唱えた人物,蘇秦
+23,縦横家で連衡策を唱えた人物,張儀
+24,陰陽家で陰陽五行説を唱えた人物,鄒衍
+25,中国を統一し始皇帝を名乗り全国に郡県制を敷いた秦の王,政
+26,始皇帝の死後発生した中国史上初の大規模農民反乱の首謀者（乱の名前順に〇〇と〇〇）,陳勝と呉広
+27,秦の滅亡後権勢を誇ったが前202年劉邦に破れた人物,項羽
+28,通称高祖と呼ばれ長安を首都として漢を建国し郡国制を施行した初代皇帝,劉邦
+29,匈奴の最盛期を現出し漢を破った君主,冒頓単于
+30,積極的な体外作で最大領域を現出したが郷挙里選で豪族の中央進出を招いた漢の皇帝,武帝
+31,武帝に儒学の官学化を進言した儒家,董仲舒
+32,武帝の命で匈奴を挟撃するために大月氏に派遣され西域事情を明らかにした人物,張騫
+33,後8年に漢の帝位を奪い新を立てたが復古主義政策への反発にあった人物,王莽
+34,赤眉の乱の平定後都を洛陽に移し後漢を建て倭人と朝貢関係も結んだ皇帝（名は劉秀）,光武帝
+35,西域都護となり多くのオアシス都市を服従させた人物,班超
+36,班超の命でローマに派遣された人物,甘英
+37,後漢に訪れたローマ皇帝の使者が使えているとした皇帝・大秦王安敦をカタカナで,マルクス＝アウレリウス＝アントニヌス
+38,184年に太平道を指導して黄巾の乱を起こし後漢を滅亡に追いやった人物,張角
+39,五経の字句解釈を目的とする訓詁学を大成した後漢の学者,鄭玄
+40,後漢末に後に太平道と合わさって道教となる五斗米道（天師道）を四川で創始した人物,張陵
+41,「史記」で黄帝から武帝に至る通史を紀伝体で著した前漢の歴史家,司馬遷
+42,前漢から新に至るまでを「漢書」に紀伝体で著した後漢の人物,班固
+43,製紙法を改良した後漢の宦官,蔡倫`;
+
+    const $ = (id) => document.getElementById(id);
+    const defaults = {
+      mode: 'all', order: 'sequential', reverse: false,
+      frontSeconds: 3, backSeconds: 3, repeat: true
+    };
+
+    function parseCsvRows(source) {
+      const rows = [];
+      let row = [], field = '', quoted = false;
+      const text = String(source || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (quoted) {
+          if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (ch === '"') quoted = false;
+          else field += ch;
+        } else if (ch === '"') {
+          quoted = true;
+        } else if (ch === ',') {
+          row.push(field); field = '';
+        } else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); field = '';
+          if (row.some(value => value.length > 0)) rows.push(row);
+          row = [];
+        } else {
+          field += ch;
+        }
+      }
+      row.push(field);
+      if (row.some(value => value.length > 0)) rows.push(row);
+      return rows;
+    }
+
+    function parseCsv(source) {
+      const rows = parseCsvRows(source);
+      const parsed = [];
+      for (const row of rows) {
+        if (row.length < 3) continue;
+        const id = String(row[0]).trim();
+        const question = row[1] ?? '';
+        const answer = row.slice(2).join(',');
+        if (!id || !question.trim() || !answer.trim()) continue;
+        if (/^(id|番号)$/i.test(id) && /^(question|問題文|問題)$/i.test(String(question).trim())) continue;
+        parsed.push({ id, question, answer });
+      }
+      if (!parsed.length) throw new Error('有効なカードが見つかりませんでした。CSVが「番号,問題文,解答」の3列になっているか確認してください。');
+      return parsed;
+    }
+
+    function hashDeck(list) {
+      const source = list.map(card => `${card.id}\u001f${card.question}\u001f${card.answer}`).join('\u001e');
+      let hash = 2166136261;
+      for (let i = 0; i < source.length; i++) {
+        hash ^= source.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    let cards = parseCsv(CSV_DATA);
+    let storageKey = `aka-flashcards-v2-${hashDeck(cards)}`;
+    let favorites = new Set();
+    let progress = {};
+    let preferences = { ...defaults };
+    let sessionOrder = [];
+    let currentId = cards[0]?.id ?? null;
+    let currentSide = 'front';
+    let autoTimer = null;
+    let autoPlaying = false;
+    let autoPhase = 'front';
+    let tapTimer = null;
+    let pointerStart = null;
+    let ignoreClickUntil = 0;
+    let toastTimer = null;
+
+    function loadSavedData() {
+      favorites = new Set();
+      progress = {};
+      preferences = { ...defaults };
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (!saved) return;
+        favorites = new Set(Array.isArray(saved.favorites) ? saved.favorites.map(String) : []);
+        progress = saved.progress && typeof saved.progress === 'object' ? saved.progress : {};
+        preferences = { ...defaults, ...(saved.preferences || {}) };
+      } catch (error) {
+        console.warn('学習記録を読み込めませんでした。', error);
+      }
+      preferences.frontSeconds = clampNumber(preferences.frontSeconds, 3, .5, 60);
+      preferences.backSeconds = clampNumber(preferences.backSeconds, 3, .5, 60);
+      if (!['all', 'favorites', 'review', 'unknown', 'known'].includes(preferences.mode)) preferences.mode = 'all';
+      if (!['sequential', 'random'].includes(preferences.order)) preferences.order = 'sequential';
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({
+          favorites: [...favorites], progress, preferences
+        }));
+      } catch (error) {
+        console.warn('学習記録を保存できませんでした。', error);
+        showToast('保存できませんでした。ブラウザの保存容量をご確認ください。');
+      }
+    }
+
+    function clampNumber(value, fallback, min, max) {
+      const number = Number(value);
+      return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function getPool() {
+      return cards.filter(card => {
+        if (preferences.mode === 'favorites') return favorites.has(card.id);
+        if (preferences.mode === 'review') return progress[card.id] === 'review';
+        if (preferences.mode === 'known') return progress[card.id] === 'known';
+        if (preferences.mode === 'unknown') return !progress[card.id];
+        return true;
+      });
+    }
+
+    function rebuildSession(preserveCurrent = true) {
+      const previousId = preserveCurrent ? currentId : null;
+      sessionOrder = getPool().slice();
+      if (preferences.order === 'random') shuffleArray(sessionOrder);
+      const stillExists = previousId && sessionOrder.some(card => card.id === previousId);
+      currentId = stillExists ? previousId : (sessionOrder[0]?.id ?? null);
+      currentSide = 'front';
+      render();
+    }
+
+    function currentCard() {
+      return cards.find(card => card.id === currentId) || null;
+    }
+
+    function currentPosition() {
+      return sessionOrder.findIndex(card => card.id === currentId);
+    }
+
+    function modeName(mode = preferences.mode) {
+      return ({ all: '全カード', favorites: 'お気に入り', review: '要復習', unknown: '未評価', known: '覚えた' })[mode] || '全カード';
+    }
+
+    function statusName(id) {
+      if (progress[id] === 'known') return '覚えた';
+      if (progress[id] === 'review') return '要復習';
+      return '未評価';
+    }
+
+    function displayText(card, side) {
+      const isQuestion = (side === 'front') !== Boolean(preferences.reverse);
+      return isQuestion ? card.question : card.answer;
+    }
+
+    function render() {
+      const card = currentCard();
+      const position = currentPosition();
+      $('studyMode').value = preferences.mode;
+      $('modeLabel').textContent = modeName();
+      $('cardCounter').textContent = sessionOrder.length ? `${position + 1} / ${sessionOrder.length}` : `0 / 0`;
+      $('progressValue').style.width = sessionOrder.length ? `${((position + 1) / sessionOrder.length) * 100}%` : '0%';
+      $('statsInline').textContent = `★ ${favorites.size}　覚えた ${countStatus('known')}　要復習 ${countStatus('review')}`;
+      $('shuffleButton').setAttribute('aria-pressed', String(preferences.order === 'random'));
+      $('shuffleButton').textContent = preferences.order === 'random' ? '⤨ ランダム中' : '⤨ シャッフル';
+
+      if (!card) {
+        $('sideLabel').textContent = 'NO CARDS';
+        $('sideIndicator').textContent = '—';
+        $('cardText').textContent = 'この学習条件に該当するカードはありません。';
+        $('cardHint').textContent = 'メニューから学習対象を変更できます。';
+        $('cardIdText').textContent = 'NO. —';
+        $('statusText').textContent = 'カードなし';
+        $('statusText').className = 'status-label';
+        $('favoriteButton').textContent = '☆';
+        $('favoriteButton').classList.remove('is-favorite');
+        $('favoriteButton').setAttribute('aria-pressed', 'false');
+        $('favoriteButton').disabled = true;
+        $('flipButton').disabled = true;
+        $('nextButton').disabled = true;
+        $('prevButton').disabled = true;
+        $('markKnownButton').disabled = true;
+        $('markReviewButton').disabled = true;
+        return;
+      }
+
+      $('favoriteButton').disabled = false;
+      $('flipButton').disabled = false;
+      $('nextButton').disabled = false;
+      $('prevButton').disabled = false;
+      $('markKnownButton').disabled = false;
+      $('markReviewButton').disabled = false;
+      const questionSide = (currentSide === 'front') !== Boolean(preferences.reverse);
+      $('sideLabel').textContent = questionSide ? 'QUESTION / 表' : 'ANSWER / 裏';
+      $('sideIndicator').textContent = questionSide ? 'Q' : 'A';
+      $('cardText').textContent = displayText(card, currentSide);
+      $('cardHint').textContent = currentSide === 'front' ? '右側をタップして答えを見る · ダブルタップでお気に入り' : '右側をタップして次へ · 左側をタップして問題へ戻る';
+      $('cardIdText').textContent = `NO. ${card.id}`;
+      const status = statusName(card.id);
+      $('statusText').textContent = status;
+      $('statusText').className = `status-label${status === '覚えた' ? ' status-known' : status === '要復習' ? ' status-review' : ''}`;
+      const isFavorite = favorites.has(card.id);
+      $('favoriteButton').textContent = isFavorite ? '★' : '☆';
+      $('favoriteButton').classList.toggle('is-favorite', isFavorite);
+      $('favoriteButton').setAttribute('aria-pressed', String(isFavorite));
+      $('favoriteButton').setAttribute('aria-label', isFavorite ? 'お気に入りを解除' : 'お気に入りに登録');
+      $('favoriteButton').title = isFavorite ? 'お気に入りを解除' : 'お気に入りに登録';
+      $('markKnownButton').classList.toggle('is-active', progress[card.id] === 'known');
+      $('markKnownButton').classList.toggle('known', progress[card.id] === 'known');
+      $('markReviewButton').classList.toggle('is-active', progress[card.id] === 'review');
+      $('markReviewButton').classList.toggle('review', progress[card.id] === 'review');
+      $('flipButton').textContent = currentSide === 'front' ? '答えを見る →' : '次のカード →';
+      $('prevButton').textContent = currentSide === 'back' ? '← 問題へ戻る' : '← 前へ';
+      $('autoButton').textContent = autoPlaying ? 'Ⅱ 一時停止' : '▶ 自動再生';
+      $('autoButton').setAttribute('aria-pressed', String(autoPlaying));
+      $('repeatCheck').checked = Boolean(preferences.repeat);
+      updateRecordSummary();
+    }
+
+    function countStatus(status) {
+      return Object.values(progress).filter(value => value === status).length;
+    }
+
+    function updateRecordSummary() {
+      $('recordSummary').textContent = `全 ${cards.length} 枚 ／ お気に入り ${favorites.size} 枚 ／ 覚えた ${countStatus('known')} 枚 ／ 要復習 ${countStatus('review')} 枚 ／ 未評価 ${Math.max(0, cards.length - countStatus('known') - countStatus('review'))} 枚`;
+    }
+
+    function showToast(message) {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1900);
+    }
+
+    function stopAutoPlay() {
+      autoPlaying = false;
+      clearTimeout(autoTimer);
+      autoTimer = null;
+      render();
+    }
+
+    function startAutoPlay() {
+      if (!sessionOrder.length) return;
+      if (autoPlaying) return;
+      autoPlaying = true;
+      autoPhase = currentSide === 'back' ? 'back' : 'front';
+      render();
+      scheduleAutoStep();
+    }
+
+    function scheduleAutoStep() {
+      clearTimeout(autoTimer);
+      if (!autoPlaying) return;
+      const delay = (autoPhase === 'front' ? preferences.frontSeconds : preferences.backSeconds) * 1000;
+      autoTimer = setTimeout(() => {
+        if (!autoPlaying) return;
+        if (autoPhase === 'front') {
+          currentSide = 'back';
+          autoPhase = 'back';
+          render();
+          scheduleAutoStep();
+        } else {
+          const moved = moveNext(true);
+          if (!moved && !preferences.repeat) {
+            stopAutoPlay();
+            showToast('最後のカードまで再生しました。');
+            return;
+          }
+          autoPhase = 'front';
+          scheduleAutoStep();
+        }
+      }, delay);
+    }
+
+    function pauseForManualAction() {
+      if (autoPlaying) stopAutoPlay();
+    }
+
+    function moveNext(fromAuto = false) {
+      if (!sessionOrder.length) return false;
+      const index = currentPosition();
+      if (index >= sessionOrder.length - 1) {
+        if (fromAuto && !preferences.repeat) return false;
+        currentId = sessionOrder[0].id;
+      } else {
+        currentId = sessionOrder[index + 1].id;
+      }
+      currentSide = 'front';
+      render();
+      return true;
+    }
+
+    function movePrevious() {
+      if (!sessionOrder.length) return;
+      const index = currentPosition();
+      currentId = sessionOrder[(index <= 0 ? sessionOrder.length - 1 : index - 1)].id;
+      currentSide = 'front';
+      render();
+    }
+
+    function advanceFlow() {
+      pauseForManualAction();
+      if (!currentCard()) return;
+      if (currentSide === 'front') {
+        currentSide = 'back';
+        render();
+      } else {
+        moveNext(false);
+      }
+    }
+
+    function returnFlow() {
+      pauseForManualAction();
+      if (!currentCard()) return;
+      if (currentSide === 'back') {
+        currentSide = 'front';
+        render();
+      } else {
+        movePrevious();
+      }
+    }
+
+    function toggleFavorite(id = currentId) {
+      if (id == null) return;
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast('お気に入りを解除しました');
+      } else {
+        favorites.add(id);
+        showToast('お気に入りに登録しました');
+      }
+      saveData();
+      if (preferences.mode === 'favorites' && !favorites.has(currentId)) rebuildSession(true);
+      else render();
+      renderLists();
+    }
+
+    function setProgress(status) {
+      const card = currentCard();
+      if (!card) return;
+      if (progress[card.id] === status) delete progress[card.id];
+      else progress[card.id] = status;
+      saveData();
+      if (preferences.mode !== 'all' && !getPool().some(item => item.id === card.id)) {
+        rebuildSession(true);
+      } else {
+        render();
+      }
+      renderLists();
+      showToast(status === 'known' ? '「覚えた」を記録しました' : '「要復習」を記録しました');
+    }
+
+    function applyMode(mode) {
+      preferences.mode = mode;
+      saveData();
+      rebuildSession(true);
+      renderLists();
+    }
+
+    function setOrder(order) {
+      preferences.order = order;
+      saveData();
+      rebuildSession(true);
+    }
+
+    function renderListInto(container, list) {
+      container.replaceChildren();
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        const strong = document.createElement('strong');
+        strong.textContent = 'カードがありません';
+        const note = document.createElement('span');
+        note.textContent = 'お気に入り登録、または検索条件を変更してください。';
+        empty.append(strong, note);
+        container.appendChild(empty);
+        return;
+      }
+      for (const card of list) {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        const number = document.createElement('div');
+        number.className = 'list-number';
+        number.textContent = card.id;
+        const open = document.createElement('button');
+        open.className = 'list-open';
+        open.type = 'button';
+        open.setAttribute('aria-label', `カード ${card.id} を開く`);
+        const question = document.createElement('span');
+        question.className = 'list-question';
+        question.textContent = card.question;
+        const answer = document.createElement('span');
+        answer.className = 'list-answer';
+        answer.textContent = `${card.answer}　·　${statusName(card.id)}`;
+        open.append(question, answer);
+        open.addEventListener('click', () => {
+          pauseForManualAction();
+          if (!sessionOrder.some(item => item.id === card.id)) {
+            preferences.mode = 'all';
+            $('studyMode').value = 'all';
+            saveData();
+            rebuildSession(false);
+          }
+          currentId = card.id;
+          currentSide = 'front';
+          render();
+          closeModal();
+        });
+        const favorite = document.createElement('button');
+        favorite.className = `list-favorite${favorites.has(card.id) ? ' is-favorite' : ''}`;
+        favorite.type = 'button';
+        favorite.textContent = favorites.has(card.id) ? '★' : '☆';
+        favorite.setAttribute('aria-label', favorites.has(card.id) ? 'お気に入りを解除' : 'お気に入りに登録');
+        favorite.addEventListener('click', () => {
+          if (favorites.has(card.id)) favorites.delete(card.id);
+          else favorites.add(card.id);
+          saveData();
+          if (preferences.mode === 'favorites') rebuildSession(true);
+          else render();
+          renderLists();
+        });
+        item.append(number, open, favorite);
+        container.appendChild(item);
+      }
+    }
+
+    function renderLists() {
+      const query = $('cardSearch').value.trim().toLocaleLowerCase();
+      const filtered = cards.filter(card => !query || `${card.id} ${card.question} ${card.answer}`.toLocaleLowerCase().includes(query));
+      renderListInto($('cardList'), filtered);
+      $('listCount').textContent = `${filtered.length} / ${cards.length} 枚を表示中。カードを選ぶと、そのカードから学習を再開します。`;
+      renderListInto($('favoriteList'), cards.filter(card => favorites.has(card.id)));
+      updateRecordSummary();
+    }
+
+    function openModal(tab = 'cards') {
+      $('appModal').hidden = false;
+      $('appModal').setAttribute('aria-hidden', 'false');
+      switchTab(tab);
+      renderLists();
+      $('closeModalButton').focus();
+    }
+
+    function closeModal() {
+      $('appModal').hidden = true;
+      $('appModal').setAttribute('aria-hidden', 'true');
+      $('openModalButton').focus();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-button').forEach(button => {
+        const selected = button.dataset.tab === tab;
+        button.setAttribute('aria-selected', String(selected));
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.hidden = panel.id !== `tab-${tab}`;
+      });
+      if (tab === 'settings') syncSettingsControls();
+      if (tab === 'data') updateRecordSummary();
+    }
+
+    function syncSettingsControls() {
+      $('settingsMode').value = preferences.mode;
+      $('settingsOrder').value = preferences.order;
+      $('frontSeconds').value = preferences.frontSeconds;
+      $('backSeconds').value = preferences.backSeconds;
+      $('reverseCheck').checked = Boolean(preferences.reverse);
+      $('repeatSettingsCheck').checked = Boolean(preferences.repeat);
+    }
+
+    function updatePreference(name, value) {
+      pauseForManualAction();
+      preferences[name] = value;
+      saveData();
+      if (name === 'mode' || name === 'order') rebuildSession(true);
+      else render();
+    }
+
+    function quoteCsv(value) {
+      const text = String(value ?? '');
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function exportCsv() {
+      const csv = cards.map(card => [card.id, card.question, card.answer].map(quoteCsv).join(',')).join('\r\n');
+      const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'aka-flashcards.csv';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('CSVを書き出しました');
+    }
+
+    async function importCsv(file) {
+      if (!file) return;
+      try {
+        const imported = parseCsv(await file.text());
+        const duplicateIds = imported.length !== new Set(imported.map(card => card.id)).size;
+        if (duplicateIds) throw new Error('カード番号が重複しています。番号を一意にしてから読み込んでください。');
+        if (!window.confirm(`${imported.length}枚のカードを読み込み、現在のカードデータと置き換えます。よろしいですか？\nCSVは「番号,問題文,解答」の3列として読み込みます。`)) return;
+        pauseForManualAction();
+        cards = imported;
+        storageKey = `aka-flashcards-v2-${hashDeck(cards)}`;
+        loadSavedData();
+        currentId = cards[0]?.id ?? null;
+        rebuildSession(false);
+        syncSettingsControls();
+        renderLists();
+        showToast(`${cards.length}枚のカードを読み込みました`);
+      } catch (error) {
+        window.alert(`CSVを読み込めませんでした。\n${error.message}`);
+      } finally {
+        $('csvFileInput').value = '';
+      }
+    }
+
+    function exportRecord() {
+      const backup = {
+        format: 'aka-flashcards-record',
+        version: 1,
+        deckHash: hashDeck(cards),
+        exportedAt: new Date().toISOString(),
+        favorites: [...favorites],
+        progress,
+        preferences
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'aka-flashcards-record.json';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('学習記録をバックアップしました');
+    }
+
+    async function importRecord(file) {
+      if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        if (backup.format !== 'aka-flashcards-record' || backup.version !== 1) {
+          throw new Error('このファイルは対応している学習記録バックアップではありません。');
+        }
+        if (backup.deckHash !== hashDeck(cards)) {
+          throw new Error('カードデータが一致しません。同じCSVデータを読み込んでから復元してください。');
+        }
+        if (!window.confirm('このバックアップの学習記録で、現在のお気に入り・理解度・設定を置き換えます。よろしいですか？')) return;
+        pauseForManualAction();
+        const validIds = new Set(cards.map(card => card.id));
+        favorites = new Set(Array.isArray(backup.favorites) ? backup.favorites.map(String).filter(id => validIds.has(id)) : []);
+        progress = {};
+        if (backup.progress && typeof backup.progress === 'object') {
+          for (const [id, status] of Object.entries(backup.progress)) {
+            if (validIds.has(id) && (status === 'known' || status === 'review')) progress[id] = status;
+          }
+        }
+        const incoming = backup.preferences && typeof backup.preferences === 'object' ? backup.preferences : {};
+        preferences = { ...defaults, ...incoming };
+        if (!['all', 'favorites', 'review', 'unknown', 'known'].includes(preferences.mode)) preferences.mode = 'all';
+        if (!['sequential', 'random'].includes(preferences.order)) preferences.order = 'sequential';
+        preferences.frontSeconds = clampNumber(preferences.frontSeconds, 3, .5, 60);
+        preferences.backSeconds = clampNumber(preferences.backSeconds, 3, .5, 60);
+        preferences.reverse = Boolean(preferences.reverse);
+        preferences.repeat = Boolean(preferences.repeat);
+        saveData();
+        rebuildSession(false);
+        syncSettingsControls();
+        renderLists();
+        showToast('学習記録を復元しました');
+      } catch (error) {
+        window.alert(`学習記録を復元できませんでした。\n${error.message}`);
+      } finally {
+        $('recordFileInput').value = '';
+      }
+    }
+
+    function resetLearning(alsoFavorites = false) {
+      const message = alsoFavorites
+        ? 'お気に入り・理解度・設定をすべて初期化します。この操作は元に戻せません。よろしいですか？'
+        : 'すべてのカードの理解度（覚えた／要復習）を初期化します。お気に入りは残ります。よろしいですか？';
+      if (!window.confirm(message)) return;
+      if (alsoFavorites) {
+        favorites.clear();
+        progress = {};
+        preferences = { ...defaults };
+        try { localStorage.removeItem(storageKey); } catch (_) {}
+      } else {
+        progress = {};
+      }
+      saveData();
+      stopAutoPlay();
+      rebuildSession(false);
+      syncSettingsControls();
+      renderLists();
+      showToast('学習記録を初期化しました');
+    }
+
+    // カード面：シングルタップとダブルタップを分け、スワイプとは競合させません。
+    $('cardTapArea').addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+
+    $('cardTapArea').addEventListener('pointerup', event => {
+      if (!pointerStart || pointerStart.id !== event.pointerId) return;
+      const dx = event.clientX - pointerStart.x;
+      const dy = event.clientY - pointerStart.y;
+      pointerStart = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        ignoreClickUntil = Date.now() + 500;
+        clearTimeout(tapTimer);
+        tapTimer = null;
+        if (dx < 0) advanceFlow(); // 右から左：進む
+        else returnFlow();         // 左から右：戻る
+      }
+    });
+
+    $('cardTapArea').addEventListener('pointercancel', () => { pointerStart = null; });
+
+    $('cardTapArea').addEventListener('click', event => {
+      if (Date.now() < ignoreClickUntil) return;
+      if (tapTimer) {
+        clearTimeout(tapTimer);
+        tapTimer = null;
+        pauseForManualAction();
+        toggleFavorite();
+        return;
+      }
+      const rect = $('cardTapArea').getBoundingClientRect();
+      const isRight = event.clientX >= rect.left + rect.width / 2;
+      tapTimer = setTimeout(() => {
+        tapTimer = null;
+        if (isRight) advanceFlow();
+        else returnFlow();
+      }, 250);
+    });
+
+    $('cardTapArea').addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        advanceFlow();
+      }
+    });
+
+    $('favoriteButton').addEventListener('click', () => { pauseForManualAction(); toggleFavorite(); });
+    $('prevButton').addEventListener('click', () => { pauseForManualAction(); if (currentSide === 'back') { currentSide = 'front'; render(); } else movePrevious(); });
+    $('nextButton').addEventListener('click', () => { pauseForManualAction(); moveNext(false); });
+    $('flipButton').addEventListener('click', advanceFlow);
+    $('markKnownButton').addEventListener('click', () => setProgress('known'));
+    $('markReviewButton').addEventListener('click', () => setProgress('review'));
+    $('autoButton').addEventListener('click', () => autoPlaying ? stopAutoPlay() : startAutoPlay());
+    $('repeatCheck').addEventListener('change', event => updatePreference('repeat', event.target.checked));
+    $('shuffleButton').addEventListener('click', () => setOrder(preferences.order === 'random' ? 'sequential' : 'random'));
+    $('studyMode').addEventListener('change', event => applyMode(event.target.value));
+
+    $('openModalButton').addEventListener('click', () => openModal('cards'));
+    $('closeModalButton').addEventListener('click', closeModal);
+    $('appModal').addEventListener('click', event => { if (event.target.hasAttribute('data-close-modal')) closeModal(); });
+    document.querySelectorAll('.tab-button').forEach(button => button.addEventListener('click', () => switchTab(button.dataset.tab)));
+    $('cardSearch').addEventListener('input', renderLists);
+    $('reviewFavoritesButton').addEventListener('click', () => {
+      if (!favorites.size) { showToast('お気に入りカードがまだありません'); return; }
+      applyMode('favorites');
+      closeModal();
+    });
+
+    $('settingsMode').addEventListener('change', event => updatePreference('mode', event.target.value));
+    $('settingsOrder').addEventListener('change', event => updatePreference('order', event.target.value));
+    $('frontSeconds').addEventListener('change', event => {
+      preferences.frontSeconds = clampNumber(event.target.value, 3, .5, 60);
+      event.target.value = preferences.frontSeconds;
+      updatePreference('frontSeconds', preferences.frontSeconds);
+    });
+    $('backSeconds').addEventListener('change', event => {
+      preferences.backSeconds = clampNumber(event.target.value, 3, .5, 60);
+      event.target.value = preferences.backSeconds;
+      updatePreference('backSeconds', preferences.backSeconds);
+    });
+    $('reverseCheck').addEventListener('change', event => updatePreference('reverse', event.target.checked));
+    $('repeatSettingsCheck').addEventListener('change', event => {
+      $('repeatCheck').checked = event.target.checked;
+      updatePreference('repeat', event.target.checked);
+    });
+
+    $('exportCsvButton').addEventListener('click', exportCsv);
+    $('importCsvButton').addEventListener('click', () => $('csvFileInput').click());
+    $('csvFileInput').addEventListener('change', event => importCsv(event.target.files[0]));
+    $('exportRecordButton').addEventListener('click', exportRecord);
+    $('importRecordButton').addEventListener('click', () => $('recordFileInput').click());
+    $('recordFileInput').addEventListener('change', event => importRecord(event.target.files[0]));
+    $('resetProgressButton').addEventListener('click', () => resetLearning(false));
+    $('resetAllButton').addEventListener('click', () => resetLearning(true));
+
+    document.addEventListener('keydown', event => {
+      const target = event.target;
+      const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+      if (event.key === 'Escape' && !$('appModal').hidden) { closeModal(); return; }
+      if (isTyping || !$('appModal').hidden) return;
+      if (event.key === 'ArrowRight') { event.preventDefault(); advanceFlow(); }
+      else if (event.key === 'ArrowLeft') { event.preventDefault(); returnFlow(); }
+      else if (event.key === ' ' && target !== $('cardTapArea')) { event.preventDefault(); advanceFlow(); }
+      else if (event.key.toLowerCase() === 'f') { pauseForManualAction(); toggleFavorite(); }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && autoPlaying) stopAutoPlay();
+    });
+
+    // 初期化
+    loadSavedData();
+    rebuildSession(false);
+    syncSettingsControls();
+    renderLists();
+  </script>
+</body>
+</html>
